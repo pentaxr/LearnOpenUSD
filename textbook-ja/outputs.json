@@ -3,5 +3,18 @@
 "f92e91ae041244751def1b0f277f2f80fe8a4dda": "#usda 1.0\n(\n    doc = \"\"\"Generated from Composed Stage of root layer \n\"\"\"\n)\n\ndef Xform \"World\"\n{\n}\n\n\n",
 "7779a1e7d5af3a20f178b8f47651595c1b60d869": "#usda 1.0\n(\n    subLayers = [\n        @./extra_layer.usdc@\n    ]\n)\n\ndef Xform \"World\"\n{\n}\n\n\n",
 "513f432b89a51a91510062916829704c67b6ba41": "composed radius: 2.0\n#usda 1.0\n\ndef Sphere \"Ball\"\n{\n    double radius = 1\n}\n\n\n",
-"c5e14f33fb30ace84c5ed5a4d8d06cc8b5c9de0f": "USD version: (0, 26, 11)\n#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\n\n"
+"c5e14f33fb30ace84c5ed5a4d8d06cc8b5c9de0f": "USD version: (0, 26, 11)\n#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\n\n",
+"de5594b9179707963f03bbeca530996158c37934": "#usda 1.0\n\ndef \"hello\"\n{\n}\n\ndef Sphere \"world\"\n{\n}\n\n\n",
+"0d8b5816153de324dc47b5be9e361a544f10a20f": "#usda 1.0\n\ndef Sphere \"hello\"\n{\n    double radius = 2\n}\n\n\n",
+"3a5077610bf9130bcb10297df15d07cdc8cec087": "#usda 1.0\n\ndef Scope \"Geometry\"\n{\n    def Xform \"GroupTransform\"\n    {\n        def Cube \"Box\"\n        {\n        }\n    }\n}\n\n\n",
+"15351a963506b34afe499ce2192fd10f642cce11": "Box: False False\nGroupTransform: True Xform\n['GroupTransform']\nFalse\n",
+"67324bb2575964178e45879dd5768411028106ef": "doubleSided\nextent\norientation\nprimvars:displayColor\nprimvars:displayOpacity\nproxyPrim\npurpose\nsize\nvisibility\nxformOp:translate\nxformOpOrder\n",
+"cb201f5518f6a3f10007ea17fe2b28359db23262": "Attribute double\nSize: 2.0\nExtent: [(-1, -1, -1), (1, 1, 1)]\nDisplay Color: None\nauthored? False\n",
+"8b3a8ba159279d9f2f8d2b9746c7bb3e745f8d89": "#usda 1.0\n\ndef \"World\"\n{\n    def Cube \"Cube\"\n    {\n        float3[] extent = [(-2, -2, -2), (2, 2, 2)]\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double size = 4\n    }\n}\n\n\n",
+"c1a2ff5bdca7293614ff4d149043d2210e04ccf2": "Group members: ['/World/Sphere', '/World/Cube']\n#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Sphere\"\n    {\n    }\n\n    def Cube \"Cube\"\n    {\n    }\n\n    def \"Group\"\n    {\n        custom rel members = [\n            </World/Sphere>,\n            </World/Cube>,\n        ]\n    }\n}\n\n\n",
+"c8c7ae9aa6410cea5f974caf790c559f3ff00142": "Preview should draw: /World/Proxy\n",
+"0d1688aad2084427206ede19cd716ef6d8f4588a": "/World/Cube_1 -> /World/Looks/GreenMat\n/World/Cube_2 -> /World/Looks/GreenMat\n",
+"6f4967b27f51caef48f01f90e8c962f318841582": "#usda 1.0\n(\n    endTimeCode = 60\n    startTimeCode = 1\n)\n\n\ntps: 24.0\n",
+"4e07579d6d1003557c1c4961067c5f5c0cf11f52": "[1.0, 30.0, 45.0, 50.0, 60.0]\nt=15: (0, 0.6724137931034475, 0)\n#usda 1.0\n\ndef \"World\"\n{\n    def Sphere \"Sphere\"\n    {\n        double3 xformOp:translate.timeSamples = {\n            1: (0, 5.5, 0),\n            30: (0, -4.5, 0),\n            45: (0, -5, 0),\n            50: (0, -3.25, 0),\n            60: (0, 5.5, 0),\n        }\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n    }\n}\n\n\n",
+"fd5fe31ec64931eb7b66e30c49c1fc384bf3866d": "Get(): 2.0\nt=0: 1.0  t=100: 10.0\nt=30.5: 5.5\n"
 }

@@ -144,3 +144,5 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--info);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .diagram svg text{font-family:sans-serif}
+.q .qen,.q .qja,.q button.opt,.exp,td,li,p{overflow-wrap:anywhere}
+body{overflow-x:clip}
