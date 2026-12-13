@@ -1,0 +1,7 @@
+{
+"b101da346f05d81585ae19d21af37cfb212c849d": "#usda 1.0\n\n\n#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\n\n",
+"f92e91ae041244751def1b0f277f2f80fe8a4dda": "#usda 1.0\n(\n    doc = \"\"\"Generated from Composed Stage of root layer \n\"\"\"\n)\n\ndef Xform \"World\"\n{\n}\n\n\n",
+"7779a1e7d5af3a20f178b8f47651595c1b60d869": "#usda 1.0\n(\n    subLayers = [\n        @./extra_layer.usdc@\n    ]\n)\n\ndef Xform \"World\"\n{\n}\n\n\n",
+"513f432b89a51a91510062916829704c67b6ba41": "composed radius: 2.0\n#usda 1.0\n\ndef Sphere \"Ball\"\n{\n    double radius = 1\n}\n\n\n",
+"c5e14f33fb30ace84c5ed5a4d8d06cc8b5c9de0f": "USD version: (0, 26, 11)\n#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\n\n"
+}

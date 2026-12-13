@@ -1,0 +1,55 @@
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 読書進捗バー */
+addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+/* タブ */
+$$('.tabs').forEach(t=>t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=t.dataset.group;
+  $$('button',t).forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('.tabpanel[data-group="'+g+'"]').forEach(p=>p.classList.toggle('on',p.dataset.t===b.dataset.t));}));
+/* Copy */
+document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const t=b.closest('.code').querySelector('pre').innerText;
+  try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)},()=>{b.textContent='×'})}catch(_){b.textContent='×'}});
+/* 用語カード */
+$('#cards .cards').innerHTML=CH.cards.map(c=>`<div class="card" tabindex="0"><div class="in"><div class="f">${c[0]}<small>タップで裏返す</small></div><div class="b"><strong>${c[1]}</strong>${c[2]}</div></div></div>`).join('');
+$('#cards .cards').addEventListener('click',e=>{const c=e.target.closest('.card');c&&c.classList.toggle('flip')});
+/* クイズ */
+let score=0,answered=0;
+$('.quiz').innerHTML=CH.quiz.map((q,i)=>`<div class="q" data-i="${i}"><div class="qn">Q${i+1}｜${q.d}</div><div class="qen">${q.en}</div><div class="qja">${q.ja}</div>${q.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${'ABCD'[j]}. ${o[0]}${o[1]?`<span class="ja">${o[1]}</span>`:''}</button>`).join('')}<div class="exp"><b>正解 ${'ABCD'[q.a]}</b>　${q.x}</div></div>`).join('');
+$('.quiz').addEventListener('click',e=>{const b=e.target.closest('.opt'),box=e.target.closest('.q');if(!b||box.classList.contains('done'))return;
+  const q=CH.quiz[box.dataset.i],j=+b.dataset.j;box.classList.add('done');answered++;
+  $$('.opt',box)[q.a].classList.add('ok');if(j!==q.a)b.classList.add('ng');else score++;
+  $('.score').textContent=score+' / '+CH.quiz.length;
+  if(answered===CH.quiz.length){try{const S=JSON.parse(localStorage.getItem('lousd-ja-scores')||'{}');const prev=S[CH.id]?parseInt(S[CH.id]):-1;if(score>=prev)S[CH.id]=score+'/'+CH.quiz.length;localStorage.setItem('lousd-ja-scores',JSON.stringify(S))}catch(_){}}
+});
+/* ---- 再利用ウィジェット ---- */
+const W={};
+const isColor=v=>/^(#[0-9a-f]{3,6}|red|blue|green|orange|yellow|gray|white|black|purple)$/i.test(v);
+W.layers=(el,c)=>{const body=$('.wbody',el);const on=c.layers.map(l=>l.on!==false);
+  body.innerHTML=`<div class="small muted">${esc(c.root||'stage.usda（ルート）')} の subLayers ↓ 上ほど強い</div>`+c.layers.map((l,i)=>`<label class="layer-row" data-i="${i}"><span class="str">${i===0?'強':i===c.layers.length-1?'弱':'↓'}</span><span class="nm">${esc(l.file)}</span><span class="sw"><input type="checkbox" ${on[i]?'checked':''} data-i="${i}"><span></span></span></label>`).join('')+'<div class="tree"></div>';
+  const draw=()=>{const P={};if(c.base)for(const p in c.base)P[p]={type:c.base[p],src:c.rootFile||'root',v:{}};
+    for(let i=c.layers.length-1;i>=0;i--){if(!on[i])continue;const l=c.layers[i];
+      for(const p in (l.prims||{}))P[p]=Object.assign(P[p]||{v:{}},{type:l.prims[p],src:l.file});
+      for(const p in (l.vals||{})){if(!P[p]){if(!c.overCreates)continue;P[p]={type:'(over)',src:l.file,v:{}}}for(const a in l.vals[p])P[p].v[a]=[l.vals[p][a],l.file]}}
+    const order=c.order||[];const kids=p=>Object.keys(P).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).sort((a,b)=>{const x=order.indexOf(a),y=order.indexOf(b);return(x<0?999:x)-(y<0?999:y)});
+    const node=p=>{const d=P[p],n=p.split('/').pop();const vals=Object.entries(d.v).map(([a,[v,f]])=>`<span class="val">${esc(a)}=${esc(v)}${isColor(v)?`<span class="swatch" style="background:${esc(v)}"></span>`:''} ←${esc(f)}</span>`).join('');
+      const lab=`${esc(n)} <span class="val">${esc(d.type)}</span><span class="src-b">${esc(d.src)}</span>${vals}`;const k=kids(p);
+      return k.length?`<details open><summary>${lab}</summary>${k.map(node).join('')}</details>`:`<div class="leaf">${lab}</div>`};
+    const roots=Object.keys(P).filter(k=>k.split('/').length===2).sort((a,b)=>{const x=order.indexOf(a),y=order.indexOf(b);return(x<0?999:x)-(y<0?999:y)});
+    $('.tree',body).innerHTML='<div class="small muted">合成結果（Stage）</div>'+(roots.length?roots.map(node).join(''):'<div class="muted">（プリムなし）</div>');};
+  body.addEventListener('change',e=>{const i=+e.target.dataset.i;on[i]=e.target.checked;$(`.layer-row[data-i="${i}"]`,body).classList.toggle('off',!on[i]);draw()});
+  c.layers.forEach((l,i)=>{if(!on[i])$(`.layer-row[data-i="${i}"]`,body).classList.add('off')});draw();};
+W.sorter=(el,c)=>{const body=$('.wbody',el);let cur=c.items.map((x,i)=>i);
+  do{cur.sort(()=>Math.random()-.5)}while(cur.every((x,i)=>x===i)&&cur.length>1);
+  const draw=(chk)=>{body.innerHTML=`<div class="small muted">${esc(c.top||'上')}</div>`+cur.map((k,i)=>`<div class="sort-row ${chk?(k===i?'ok':'ng'):''}"><span class="lab">${c.items[k][0]}${chk&&c.items[k][1]?`<br><span class="small muted">${c.items[k][1]}</span>`:''}</span><button type="button" data-u="${i}" aria-label="上へ">▲</button><button type="button" data-d="${i}" aria-label="下へ">▼</button></div>`).join('')+`<div class="small muted">${esc(c.bottom||'下')}</div><p><button type="button" class="wbtn" data-chk="1">答え合わせ</button> <span class="res small"></span></p>`;
+    if(chk){const n=cur.filter((k,i)=>k===i).length;$('.res',body).textContent=n===cur.length?'全問正解！ '+(c.ok||''):`${n} / ${cur.length} 正しい位置。赤い行を動かしてもう一度。`}};
+  body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.chk)return draw(true);const i=+(b.dataset.u??b.dataset.d),j=b.dataset.u!==undefined?i-1:i+1;if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];draw(false)});draw(false);};
+W.choice=(el,c)=>{const body=$('.wbody',el);
+  body.innerHTML=(c.prompt?`<div class="small">${c.prompt}</div>`:'')+`<div class="chips">${c.options.map((o,i)=>`<button type="button" aria-pressed="${i===(c.start||0)}" data-i="${i}">${o.label}</button>`).join('')}</div><div class="cpanel"></div>`;
+  const show=i=>{$$('.chips button',body).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('.cpanel',body).innerHTML=c.options[i].html};
+  body.addEventListener('click',e=>{const b=e.target.closest('.chips button');b&&show(+b.dataset.i)});show(c.start||0);};
+W.tree=(el,c)=>{const body=$('.wbody',el);
+  const node=n=>{const lab=`${esc(n.n)}${n.t?` <span class="val">${esc(n.t)}</span>`:''}${n.b?`<span class="src-b">${esc(n.b)}</span>`:''}`;const info=n.i?` data-info="${esc(n.i)}"`:'';
+    return n.c&&n.c.length?`<details ${n.closed?'':'open'}><summary${info}>${lab}</summary>${n.c.map(node).join('')}</details>`:`<div class="leaf"${info}>${lab}</div>`};
+  body.innerHTML=`<div class="tree">${c.tree.map(node).join('')}</div><div class="log">${c.hint||'項目をタップすると説明が出ます。'}</div>`;
+  body.addEventListener('click',e=>{const t=e.target.closest('[data-info]');if(t)$('.log',body).innerHTML=t.dataset.info});};
