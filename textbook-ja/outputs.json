@@ -108,5 +108,15 @@
 "b17ba2d36accd530ae18f8e2caa9fc700da1779f": "road_main_01 40\nroad_side_01 20\n",
 "b3e16e19d2b19139aa88f8dd176010fa43834b12": "\n[ERROR]\nTraceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    asset.ImportFromString(\"\"\"#usda 1.0\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n    (\n    ^\n    ...<11 lines>...\n    class \"_spec\" { custom string colorB = \"red\" }\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    \"\"\")\n    ^^^^\npxr.Tf.ErrorException: \n\tError in 'pxrInternal_v0_26_11__pxrReserved__::Sdf_TextFileFormatParser::_RaiseErrorPEGTL' at line 48 in file /opt/USD/pxr/usd/sdf/textParserHelpers.h : ':13:16: Expected } at 'custom string colorA = \"red\" }' in </_inh>\n'\n",
 "821ca5e9265fb62986979840adda887e9b5e93dd": "inherits    colorA: magenta\nspecializes colorB: blue\n",
-"b1d0388978a84474b8a49816f40a7db34ee5c059": "lamp_01: (1, 1, 0)\nlamp_02: (1, 0, 0)\n"
+"b1d0388978a84474b8a49816f40a7db34ee5c059": "lamp_01: (1, 1, 0)\nlamp_02: (1, 0, 0)\n",
+"aab1d469e6d6fdc3bdcab88a2cd3def3f1bd5883": "pyramid_01: ['magenta', 'magenta', 'magenta']\npyramid_02: ['magenta', 'magenta', 'magenta']\n",
+"712d1b95e7fb03b46601491c55ee0352a10860cc": "pyramid_01: ['cyan', 'cyan', 'cyan']\npyramid_02: ['red', 'red', 'red']\n",
+"778bb51f55e2db0febeb8e7352e1ec18f161188d": "inherit node: /World/cube_pyramid_02/_local_cube\ninherit node: /_cube_asset\ninherit node: /Pyramid/_local_cube\ninherit node: /_cube_asset\ninherit node: /_cube_asset\n",
+"b5bf579c14d423946c831654c08b51bf3cd453c9": "before: ['sign_MESH_01', 'post_MESH_01', 'tmp_rig_helper']\nafter:  ['sign', 'post']\n#usda 1.0\n(\n    relocates = {\n        </World/Sign_01/sign_MESH_01>: </World/Sign_01/sign>, \n        </World/Sign_01/post_MESH_01>: </World/Sign_01/post>, \n        </World/Sign_01/tmp_rig_helper>: <>\n    }\n)\n\n\n",
+"3934adbeb22b74251455860bf600c95f38734df3": "children: []\nrenamed exists: False\n",
+"3d8095cc0670d29ca868466971d2345be7eabf8b": "old path valid: False\ncomposition error: ErrorOpinionAtRelocationSource\nok\n",
+"533470826f61e1e4a147dc9661e7291d5cb4af82": "inherit: /World/cube_pyramid_02/_local_cube in tmp.usda\ninherit: /_cube_asset in tmp.usda\ninherit: /Pyramid/_local_cube in cube_pyramid.usda\ninherit: /_cube_asset in cube_pyramid.usda\ninherit: /_cube_asset in cube.usda\n",
+"da79628dc232e428a29a0274fb63c3f0f27f5672": "resolved: L local\nproperty stack (strong -> weak):\n  L local | sprvil.usda /World/Ball.winner\n  I inherits | sprvil.usda /_inh.winner\n  V variant | sprvil.usda /World/Ball{v=a}.winner\n  R reference | ball_r.usda /Ball.winner\n  P payload | ball_p.usda /Ball.winner\n  S specializes | sprvil.usda /_spec.winner\n",
+"71d636e929ca84a03b227860a25a188daf51ac5b": "['root.usda', 'sublayer1.usda', 'sublayer1A.usda', 'sublayer1B.usda', 'sublayer2.usda']\nradius: 5.0\n",
+"72749aebbd631c93652c56cb42fe1a8fdc880085": "before: 1.0\nafter:  2.0\n  2.0 | root_layer.usda /World/Sphere.radius\n  1.0 | shapes_library.usda /Sphere.radius\n  9.0 | shapes_library.usda /_shape.radius\n"
 }
