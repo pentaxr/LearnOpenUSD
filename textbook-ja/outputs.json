@@ -118,5 +118,10 @@
 "533470826f61e1e4a147dc9661e7291d5cb4af82": "inherit: /World/cube_pyramid_02/_local_cube in tmp.usda\ninherit: /_cube_asset in tmp.usda\ninherit: /Pyramid/_local_cube in cube_pyramid.usda\ninherit: /_cube_asset in cube_pyramid.usda\ninherit: /_cube_asset in cube.usda\n",
 "da79628dc232e428a29a0274fb63c3f0f27f5672": "resolved: L local\nproperty stack (strong -> weak):\n  L local | sprvil.usda /World/Ball.winner\n  I inherits | sprvil.usda /_inh.winner\n  V variant | sprvil.usda /World/Ball{v=a}.winner\n  R reference | ball_r.usda /Ball.winner\n  P payload | ball_p.usda /Ball.winner\n  S specializes | sprvil.usda /_spec.winner\n",
 "71d636e929ca84a03b227860a25a188daf51ac5b": "['root.usda', 'sublayer1.usda', 'sublayer1A.usda', 'sublayer1B.usda', 'sublayer2.usda']\nradius: 5.0\n",
-"72749aebbd631c93652c56cb42fe1a8fdc880085": "before: 1.0\nafter:  2.0\n  2.0 | root_layer.usda /World/Sphere.radius\n  1.0 | shapes_library.usda /Sphere.radius\n  9.0 | shapes_library.usda /_shape.radius\n"
+"72749aebbd631c93652c56cb42fe1a8fdc880085": "before: 1.0\nafter:  2.0\n  2.0 | root_layer.usda /World/Sphere.radius\n  1.0 | shapes_library.usda /Sphere.radius\n  9.0 | shapes_library.usda /_shape.radius\n",
+"f5082d624182cc9dd14aa941a6c66d357ce311f3": "Geometry     public\nLooks        public\n_rig_helper  internal\n",
+"22b71cab7612ce419aadfb9ffb0600c05595d68f": "boxes.usda 18027 bytes\nboxes.usdc 4485 bytes\n",
+"38ed6f070559c43bfac5a2b9be86947adb0a0ae7": "root prims: ['walls', 'walls_mat', 'roof', 'roof_mat']\nWorld: ['walls', 'walls_mat', 'roof', 'roof_mat']\nroof binding: [Sdf.Path('/World/roof_mat')]\n",
+"f2d68fd156fbbbecdd7a35b148056c01159fab6d": "targets: []\nbound material: (none) -> 白い屋根\n",
+"2c1d2ec1e51e140d071c1a1e2c5a90081b8ecd5c": "/World\n/World/Geometry\n/World/Geometry/walls\n/World/Geometry/roof\n/World/Looks\n/World/Looks/walls_mat\n/World/Looks/roof_mat\nroof binding: [Sdf.Path('/World/Looks/roof_mat')]\n"
 }
