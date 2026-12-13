@@ -16,5 +16,15 @@
 "0d1688aad2084427206ede19cd716ef6d8f4588a": "/World/Cube_1 -> /World/Looks/GreenMat\n/World/Cube_2 -> /World/Looks/GreenMat\n",
 "6f4967b27f51caef48f01f90e8c962f318841582": "#usda 1.0\n(\n    endTimeCode = 60\n    startTimeCode = 1\n)\n\n\ntps: 24.0\n",
 "4e07579d6d1003557c1c4961067c5f5c0cf11f52": "[1.0, 30.0, 45.0, 50.0, 60.0]\nt=15: (0, 0.6724137931034475, 0)\n#usda 1.0\n\ndef \"World\"\n{\n    def Sphere \"Sphere\"\n    {\n        double3 xformOp:translate.timeSamples = {\n            1: (0, 5.5, 0),\n            30: (0, -4.5, 0),\n            45: (0, -5, 0),\n            50: (0, -3.25, 0),\n            60: (0, 5.5, 0),\n        }\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n    }\n}\n\n\n",
-"fd5fe31ec64931eb7b66e30c49c1fc384bf3866d": "Get(): 2.0\nt=0: 1.0  t=100: 10.0\nt=30.5: 5.5\n"
+"fd5fe31ec64931eb7b66e30c49c1fc384bf3866d": "Get(): 2.0\nt=0: 1.0  t=100: 10.0\nt=30.5: 5.5\n",
+"13daf07259a6c43a198b2bee47be62d888a509dc": "Is /hello valid? True\nIs /hello/world valid? True\nIs /world valid? False\n",
+"79426c32487b9e3329ba3baf3c058de8ccacc3ba": "path: /World/Geometry/Sphere\nIsPrimPath: True\nparent: /World/Geometry\nname: Sphere\nGeometry valid: True\n",
+"e7d38b5276d4ce95d55f87849ae3ebebcfcad5f9": "/World/Geom/Sphere.userProperties:tag | prim: /World/Geom/Sphere | name: userProperties:tag\ndefined before: False\ndefined after: True surveyed\n['/World/Markers/MarkerA']\n",
+"a6355be1ce583dd1cdc6e88c5bfb4b6e327437f9": "/geo/box               prim=True prop=False variant=False root=False\n/geo/box.weight        prim=False prop=True variant=False root=False\n/geo/box{size=large}   prim=False prop=False variant=True root=False\n/                      prim=False prop=False variant=False root=True\n",
+"05768e67031f68d4d58ea8220bb449b671eda596": ".usda  head=b'#usda 1.' format=usda\n.usdc  head=b'PXR-USDC' format=usdc\n.usd   head=b'PXR-USDC' format=usd\n",
+"446e246582faa1fc462d3c4f1b5532932fa5fd85": "#usda 1.0\n\ndef Cube \"Box\"\n{\n}\n\n\n",
+"bc90037b50a0faffe175b0e3cfbc053f90f7f599": "packaged: True\n['/Chair', '/Chair/Seat']\n",
+"ee1953b273079dc878a6e29165798008f81f50d8": "pxr.Usd pxr.Sdf\n#usda 1.0\n\ndef \"World\"\n{\n    def Sphere \"Ball\"\n    {\n        double3 xformOp:translate = (1, 2, 3)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n    }\n}\n\n\n",
+"606cc585b615453374a275d5bbb1f33c2917b7e8": "{'author': 'yuki', 'reviewed': True, 'studio': {'dept': 'robotics'}, 'userDocBrief': 'Base class to endow a prim with a configurable \\naffine transformation (e.g. translate, rotate, scale, etc.).'}\nrobotics\n#usda 1.0\n(\n    \"factory layout v2\"\n)\n\ndef Xform \"Robot\" (\n    assetInfo = {\n        string version = \"1.2\"\n    }\n    customData = {\n        string author = \"yuki\"\n        bool reviewed = 1\n        dictionary studio = {\n            string dept = \"robotics\"\n        }\n    }\n)\n{\n}\n\n\n",
+"e47b53835c9fd6bb1620886bd7de6561e4026013": "Error: s.cpp : 'Unregistered metadata key: foo'\n{'foo': 1}\n"
 }
