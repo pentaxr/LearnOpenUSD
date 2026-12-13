@@ -78,5 +78,9 @@
 "c88a7c0998da465fe8c5fd34d7c317a1b28862ff": "#usda 1.0\n\nover \"World\"\n{\n    over \"Set\"\n    {\n        custom rel members\n        prepend rel members = </D>\n        append rel members = </E>\n    }\n}\n\n\ncomposed: ['/D', '/A', '/B', '/C', '/E']\n",
 "0fb9ceb96f046b4452544ece72c69228978c692e": "RemoveTarget('/B')     -> ['/A', '/C']\nSetTargets(['/X','/Y']) -> ['/X', '/Y']\nClearTargets()          -> ['/A', '/B', '/C']\n\"P\" (\n    references = None\n)\n{\n}\n",
 "1f20e322b2460839b9a7d0b6ea3ec0acd9bc5d14": "reorder ['/C', '/A'] -> ['/C', '/D', '/A', '/B']\nreorder ['/C', '/B'] -> ['/A', '/C', '/D', '/B']\nreorder ['/B', '/D'] -> ['/A', '/B', '/C', '/D']\nindex of missing: -1\n",
-"5b00e6ab5038db4050bcf1593945829c62313060": "before mute: 5.0\nafter mute : 1.0 muted: ['shot.usda']\nshot still holds: 5.0\nmute written to root? False\nother stage muted? False radius: 5.0\n"
+"5b00e6ab5038db4050bcf1593945829c62313060": "before mute: 5.0\nafter mute : 1.0 muted: ['shot.usda']\nshot still holds: 5.0\nmute written to root? False\nother stage muted? False radius: 5.0\n",
+"9b92aca58a67b84eabea64476847500d8ed55515": "BEFORE: ['/World', '/World/Box', '/World/Box/Geometry', '/World/Box/Geometry/Cube', '/World/Box/Materials', '/World/Box/Materials/BoxMat', '/World/Environment', '/World/Environment/SkyLight']\nAFTER : ['/World', '/World/Environment', '/World/Environment/SkyLight']\nbox valid: True IsActive: False\nchild  : invalid null prim\n",
+"c49a9868711ff2ac7f2165399a89379f6d4f30de": "weak only: False\nstrong active=true: True | Cube back: True\n",
+"961d44faa258ca1d99efb8060eb59952ab5a5ecd": "models: ['/', '/World', '/World/Component']\nkind of /World/Component: component\n",
+"6cf8c49c41c413f321af700bb21acbcc29d6e6dc": "parent has no kind -> IsModel: False IsComponent: False\nparent is group    -> IsModel: True IsComponent: True\nsubcomponent IsModel: False IsSubComponent: True\nassembly IsA group: True\n"
 }
