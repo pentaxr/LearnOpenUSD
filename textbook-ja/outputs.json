@@ -54,5 +54,11 @@
 "af6b2a3d57ec06da2a0046e402413da9505a52af": "#usda 1.0\n(\n    defaultPrim = \"hello\"\n)\n\ndef \"hello\"\n{\n    def \"world\"\n    {\n    }\n}\n\n\n",
 "bb618d0e61476f6dad65c92c149b459f3ee19bc7": "children (no defaultPrim): []\nexplicit /Car ok: True HasDefaultPrim: False\n",
 "6681f4169417ebcf4fce965c3c61c6d4ca17c7c5": "['blue', 'red'] red\n#usda 1.0\n(\n    defaultPrim = \"Chair\"\n)\n\ndef Xform \"Chair\" (\n    variants = {\n        string color = \"red\"\n    }\n    prepend variantSets = \"color\"\n)\n{\n    def Mesh \"Geom\"\n    {\n    }\n    variantSet \"color\" = {\n        \"blue\" {\n            over \"Geom\"\n            {\n                color3f[] primvars:displayColor = [(0, 0, 1)]\n            }\n\n        }\n        \"red\" {\n            over \"Geom\"\n            {\n                color3f[] primvars:displayColor = [(1, 0, 0)]\n            }\n\n        }\n    }\n}\n\n\n",
-"5cb194886980c5316a00259822b41c5fb3515d4d": "Chair_0: [(1, 0, 0)]\nChair_1: [(0, 0, 1)]\nChair_1 after clear: red\n"
+"5cb194886980c5316a00259822b41c5fb3515d4d": "Chair_0: [(1, 0, 0)]\nChair_1: [(0, 0, 1)]\nChair_1 after clear: red\n",
+"a7790e68786c0be9d7073ef42285dd8c98761d8a": "PerPrim constant 1 values\nPerFace uniform 2 values\nPerVertex vertex 6 values\n",
+"26974c748b60a2c9f60c96dbf54a91169fd32658": "new points: [Gf.Vec3f(0.0, 0.0, 0.0), Gf.Vec3f(0.699999988079071, 0.4000000059604645, 0.0), Gf.Vec3f(0.699999988079071, 1.399999976158142, 0.0), Gf.Vec3f(0.0, 1.0, 0.0)]\npoints @45: (0.8516854, 0.19775282, 0)\n",
+"c283ad3bc98c314961cc49ace1a6b7ab607f8ec0": "inherited: ['primvars:myColor']\nindexed: True flattened: [(0, 0), (1, 0), (1, 0), (0, 0)]\n",
+"88200b597ff65fef73d3a13cbe14a6fba65a09e6": "fallback        : (1, 1, 1)\nStaticCube Def  : (1.5, 1.5, 1.5)\nAnimCube Default: (1.5, 1.5, 1.5)\nAnimCube Earliest: (2.5, 2.5, 2.5)\nAnimCube t=1 (clamped): (2.5, 2.5, 2.5)\nAnimCube t=90 (interp): (3.75, 3.75, 3.75)\n",
+"0311a429847da8b74f31e5735be69402e4084256": "- opinion: strong\n- source: layer_2\n- unique_layer_value: layer_1_unique_value\n- userDocBrief: Base class to endow a prim with a configurable \naffine transformation (e.g. translate, rotate, scale, etc.).\ntargets: ['/World/Looks/LookB', '/World/Looks/LookA']\n",
+"46d389f81725933624fe661ec92a8c409aed94d0": "- opinion: strong\n- source: layer_2\n- unique_layer_value: layer_1_unique_value\ntargets: ['/World/Looks/LookB', '/World/Looks/LookA']\n"
 }
