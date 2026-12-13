@@ -98,5 +98,8 @@
 "7b6705d2eb0a7a82e7fc21432d51a40d0154fbf9": "10 prims when loaded\n",
 "c5aac5906665152c26ba25b26280b4d1494a25ef": "LoadNone: ['/World']\nafter Load: ['/World', '/World/sm_bldgF_01', '/World/sm_bldgF_01/Body', '/World/sm_bldgF_01/Roof']\nIsLoaded: True False\nafter root Unload: 1 prims\nload set: []\n",
 "a18fffb3161b06cc187cd881f410816a9e5fc3b4": "size (reference wins): 1.0\n",
-"fe785c48d8309ad662e6844126f3f25a40b306dd": "['red_cube_01:Xform', 'red_cube_02:Xform', 'blue_cube_01:Cube', 'blue_cube_02:Cube', 'blue_cube_03:Cube']\nas sublayer: ['/skyscraperA', '/skyscraperA/Tower']\nappend same sublayer again -> error: True\n"
+"fe785c48d8309ad662e6844126f3f25a40b306dd": "['red_cube_01:Xform', 'red_cube_02:Xform', 'blue_cube_01:Cube', 'blue_cube_02:Cube', 'blue_cube_03:Cube']\nas sublayer: ['/skyscraperA', '/skyscraperA/Tower']\nappend same sublayer again -> error: True\n",
+"21edbb0d324778f910428e1545a8f973f7b6b9a2": "encapsulated_GOOD      bound material: /World/encapsulated_GOOD/Looks/RedMaterial\nunencapsulated_BAD_01  bound material: None\nunencapsulated_BAD_02  bound material: None\n",
+"87101db46fe15b960e659ffc84c6167138a64442": "on intensity: 5000.0 emissive: (1, 0.8, 0.5)\noff intensity: 0.0 emissive: (0, 0, 0)\n",
+"20630a513c428875326bfd322ec7e3135ea6fd73": "count 1 -> ['Cube_0']\ncount 3 -> ['Cube_0', 'Cube_1', 'Cube_2']\ncolor Red -> tint (1, 0, 0)\ncolor Green -> tint (0, 1, 0)\n"
 }
