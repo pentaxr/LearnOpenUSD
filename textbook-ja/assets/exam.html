@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-1 模擬試験（NCP-OUSD 本番形式）｜OpenUSD 日本語テキスト</title>
+<meta name="claude:search" content="OpenUSD 認定試験 NCP-OUSD の本番形式の模擬試験。英語の4択65問、120分タイマー、8ドメインの比率どおりの出題、採点後にドメイン別の正答率と日本語の解説、復習する章へのリンク。">
+<style>%%CSS%%
+.ex-top{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 0}
+.ex-top .tm{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px}
+.ex-top .tm.low{color:var(--warn)}
+.ex-top .pg{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.ex-top .pg i{display:block;height:100%;background:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px;margin:8px 0}
+.grid button{height:34px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;position:relative}
+.grid button.ans{background:var(--info-bg);border-color:var(--info)}
+.grid button.cur{outline:2px solid var(--accent)}
+.grid button.flag::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.grid button.ok{background:var(--ok-bg);border-color:var(--accent)}.grid button.ng{background:var(--warn-bg);border-color:var(--warn)}
+.q button.opt.sel{border-color:var(--info);background:var(--info-bg);font-weight:700}
+.exnav{display:flex;gap:8px;margin-top:10px}.exnav button{flex:1}
+.wbtn.sub{background:var(--card);color:var(--ink);border-color:var(--line)}
+.big{font-size:40px;font-weight:900;line-height:1.1}
+.rv{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="crumb"><a href="index.html">目次</a> ／ 第9部 模擬試験 ／ 9-1</div>
+  <h1>模擬試験（本番形式）<small>NCP-OUSD Mock Exam — %%N%% questions / %%MINS%% min</small></h1>
+  <div class="src">本書の第0〜8部の内容から作った練習問題です。実際の試験問題ではありません。</div>
+</header>
+
+<section id="intro">
+<h2><span class="no">1</span>受け方</h2>
+<ul class="check">
+<li>本番と同じく<b>問題文と選択肢は英語</b>。4択から1つ選びます</li>
+<li>制限時間 <b>%%MINS%% 分</b>。時間切れで自動採点します（途中で閉じても、この端末に回答と残り時間が保存されます）</li>
+<li>迷った問題は <b>Flag</b> で印をつけ、下の番号から戻れます</li>
+<li>採点後に、<b>ドメイン別の正答率</b>、全問の<b>日本語の解説</b>と<b>復習する章</b>が出ます</li>
+</ul>
+<h3>出題の内訳（NCP-OUSD の比率どおり）</h3>
+%%MIX%%
+<p class="small muted">公式の合格点は本書では扱いません。目安として、本書では各ドメイン 70% 以上を復習完了のサインにしています（補足）。</p>
+<p><button type="button" class="wbtn" id="start">開始する</button> <button type="button" class="wbtn sub hidden" id="resume">続きから</button></p>
+</section>
+
+<div id="exam" class="hidden">
+<div class="ex-top"><span class="tm" id="tm">120:00</span><div class="pg"><i id="pg"></i></div><span class="small" id="cnt"></span></div>
+<section>
+<div class="q" id="qbox"></div>
+<div class="exnav"><button type="button" class="wbtn sub" id="prev">← Prev</button><button type="button" class="wbtn sub" id="flag">⚑ Flag</button><button type="button" class="wbtn" id="next">Next →</button></div>
+<div class="grid" id="grid"></div>
+<p><button type="button" class="wbtn" id="submit">採点する（Submit）</button></p>
+</section>
+</div>
+
+<div id="result" class="hidden">
+<section>
+<h2><span class="no">2</span>結果</h2>
+<div class="big" id="pct"></div><p class="small" id="raw"></p>
+<h3>ドメイン別の正答率</h3><div id="bydom"></div>
+<h3>弱点の復習リスト</h3><div class="small" id="weak"></div>
+<p><button type="button" class="wbtn sub" id="again">もう一度受ける</button></p>
+</section>
+<section>
+<h2><span class="no">3</span>全問の解説</h2>
+<div class="grid" id="grid2"></div>
+<div id="review"></div>
+</section>
+</div>
+
+<nav class="pn">%%NAVP%%<a href="index.html">目次へ →</a></nav>
+<footer>Learn OpenUSD 日本語テキストブック｜原典：NVIDIA Learn OpenUSD（Apache License 2.0）を日本語で再構成</footer>
+</div>
+<script>
+(()=>{
+const D=%%DATA%%;const Q=D.q,N=Q.length,KEY='lousd-ja-exam';
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st=null,cur=0,tick=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&!s.done&&s.ans&&s.ans.length===N){st=s;$('#resume').classList.remove('hidden')}}catch(_){}
+const left=()=>Math.max(0,Math.round(st.end-Date.now())/1000|0);
+function start(fresh){if(fresh)st={ans:Array(N).fill(-1),flag:Array(N).fill(0),end:Date.now()+D.min*60000,done:false};
+  $('#intro').classList.add('hidden');$('#result').classList.add('hidden');$('#exam').classList.remove('hidden');cur=0;draw();scrollTo(0,0);clearInterval(tick);tick=setInterval(time,1000);time();save();}
+function time(){const s=left();$('#tm').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('#tm').classList.toggle('low',s<600);if(s<=0)finish();}
+function draw(){const q=Q[cur];
+  $('#qbox').innerHTML=`<div class="qn">Question ${cur+1} of ${N}</div><div class="qen">${esc(q.en)}</div>`+q.o.map((o,j)=>`<button type="button" class="opt ${st.ans[cur]===j?'sel':''}" data-j="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('');
+  $('#grid').innerHTML=Q.map((_,i)=>`<button type="button" data-i="${i}" class="${st.ans[i]>=0?'ans':''} ${st.flag[i]?'flag':''} ${i===cur?'cur':''}">${i+1}</button>`).join('');
+  const a=st.ans.filter(x=>x>=0).length;$('#cnt').textContent=a+'/'+N;$('#pg').style.width=(a/N*100)+'%';
+  $('#flag').textContent=st.flag[cur]?'⚑ Unflag':'⚑ Flag';$('#prev').disabled=cur===0;$('#next').textContent=cur===N-1?'—':'Next →';}
+$('#qbox').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;st.ans[cur]=+b.dataset.j;save();draw();});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;draw();scrollTo(0,0);});
+$('#prev').onclick=()=>{if(cur>0){cur--;draw();scrollTo(0,0)}};$('#next').onclick=()=>{if(cur<N-1){cur++;draw();scrollTo(0,0)}};
+$('#flag').onclick=()=>{st.flag[cur]^=1;save();draw()};
+$('#submit').onclick=()=>{const u=st.ans.filter(x=>x<0).length;$('#submit').textContent=u?`未回答 ${u} 問。もう一度押すと採点`:'採点する（Submit）';if(u&&!$('#submit').dataset.armed){$('#submit').dataset.armed=1;return}finish();};
+$('#start').onclick=()=>start(true);$('#resume').onclick=()=>start(false);
+$('#again').onclick=()=>{$('#submit').dataset.armed='';$('#submit').textContent='採点する（Submit）';start(true)};
+function finish(){clearInterval(tick);st.done=true;save();
+  $('#exam').classList.add('hidden');$('#result').classList.remove('hidden');scrollTo(0,0);
+  let ok=0;const by={};Q.forEach((q,i)=>{by[q.d]=by[q.d]||[0,0,{}];by[q.d][1]++;if(st.ans[i]===q.a){ok++;by[q.d][0]++}else by[q.d][2][q.ref]=1});
+  $('#pct').textContent=Math.round(ok/N*100)+'%';$('#raw').textContent=`${ok} / ${N} 問正解`;
+  $('#bydom').innerHTML=Object.keys(D.doms).map(d=>{const v=by[d]||[0,0];const p=v[1]?Math.round(v[0]/v[1]*100):0;return `<div class="dom rel"><span>${D.doms[d][0]}</span><div class="bar"><i style="width:${p}%;background:${D.doms[d][2]}"></i></div><span>${p}%</span></div>`}).join('');
+  const weak=Object.keys(D.doms).filter(d=>by[d]&&by[d][0]/by[d][1]<0.7);
+  $('#weak').innerHTML=weak.length?weak.map(d=>`<p><b>${D.doms[d][0]}</b>（${by[d][0]}/${by[d][1]}）：`+Object.keys(by[d][2]).sort().map(r=>`<a href="${r}.html">${r}</a>`).join('、')+'</p>').join(''):'<p>すべてのドメインで 70% 以上でした。</p>';
+  $('#grid2').innerHTML=Q.map((q,i)=>`<button type="button" class="${st.ans[i]===q.a?'ok':'ng'}" onclick="document.getElementById('rv${i}').scrollIntoView()">${i+1}</button>`).join('');
+  $('#review').innerHTML=Q.map((q,i)=>`<div class="rv q" id="rv${i}"><div class="qn">Q${i+1}｜${D.doms[q.d][0]}｜復習：<a href="${q.ref}.html">${q.ref}</a></div><div class="qen">${esc(q.en)}</div>`+q.o.map((o,j)=>`<button type="button" class="opt ${j===q.a?'ok':(st.ans[i]===j?'ng':'')}" disabled>${'ABCD'[j]}. ${esc(o)}</button>`).join('')+`<div class="exp" style="display:block"><b>正解 ${'ABCD'[q.a]}</b>${st.ans[i]<0?'（未回答）':''}　${esc(q.x)}</div></div>`).join('');
+  try{const S=JSON.parse(localStorage.getItem('lousd-ja-scores')||'{}');const prev=S[D.id]?parseInt(S[D.id]):-1;if(ok>=prev)S[D.id]=ok+'/'+N;localStorage.setItem('lousd-ja-scores',JSON.stringify(S))}catch(_){}}
+})();
+</script>
+</body>
+</html>

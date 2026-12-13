@@ -163,6 +163,26 @@ def render_chapter(ch, prev, nxt, all_ids):
         data=data, wjs="\n".join(wjs), js=JS, extra_js=ch.get("js", ""))
 
 
+def render_exam(ch, prev):
+    import random
+    rnd = random.Random(20261213)
+    qs = []
+    for d, ref, en, ok, wrong, x in ch["exam"]:
+        opts = [ok] + list(wrong)
+        order = list(range(4))
+        rnd.shuffle(order)
+        qs.append({"d": d, "ref": ref, "en": en, "o": [opts[k] for k in order], "a": order.index(0), "x": x})
+    rnd.shuffle(qs)
+    doms = {d[0]: [d[1], d[2], d[3]] for d in DOMAINS}
+    data = json.dumps({"id": ch["id"], "q": qs, "doms": doms, "min": ch.get("minutes", 120)}, ensure_ascii=False)
+    mix = "".join(f'<div class="dom rel"><span>{d[1]}</span><div class="bar"><i style="width:{d[2]/23*100:.0f}%;background:{d[3]}"></i></div><span>{sum(1 for q in qs if q["d"] == d[0])}問</span></div>' for d in DOMAINS)
+    navp = f'<a href="{prev["id"]}.html">← {prev["id"]} {prev["title"]}</a>' if prev else "<span></span>"
+    page = EXAM
+    for k, v in {"CSS": CSS, "N": str(len(qs)), "MINS": str(ch.get("minutes", 120)), "MIX": mix, "DATA": data, "NAVP": navp}.items():
+        page = page.replace("%%" + k + "%%", v)
+    return page
+
+
 def render_index(chs):
     rows = []
     cur = None
@@ -204,7 +224,8 @@ def main():
             continue
         prev = chs[i - 1] if i > 0 else None
         nxt = chs[i + 1] if i + 1 < len(chs) else None
-        (DIST / f'{ch["id"]}.html').write_text(render_chapter(ch, prev, nxt, ids))
+        page = render_exam(ch, prev) if ch.get("exam") else render_chapter(ch, prev, nxt, ids)
+        (DIST / f'{ch["id"]}.html').write_text(page)
         if ch.get("_errors"):
             errs.append((ch["id"], ch["_errors"]))
     (DIST / "index.html").write_text(render_index(chs))
@@ -291,6 +312,8 @@ document.querySelectorAll('.row').forEach(r=>{{const s=S[r.dataset.id];if(s)r.qu
 </body>
 </html>
 """
+
+EXAM = (ROOT / "assets" / "exam.html").read_text()
 
 if __name__ == "__main__":
     main()
