@@ -123,5 +123,8 @@
 "22b71cab7612ce419aadfb9ffb0600c05595d68f": "boxes.usda 18027 bytes\nboxes.usdc 4485 bytes\n",
 "38ed6f070559c43bfac5a2b9be86947adb0a0ae7": "root prims: ['walls', 'walls_mat', 'roof', 'roof_mat']\nWorld: ['walls', 'walls_mat', 'roof', 'roof_mat']\nroof binding: [Sdf.Path('/World/roof_mat')]\n",
 "f2d68fd156fbbbecdd7a35b148056c01159fab6d": "targets: []\nbound material: (none) -> 白い屋根\n",
-"2c1d2ec1e51e140d071c1a1e2c5a90081b8ecd5c": "/World\n/World/Geometry\n/World/Geometry/walls\n/World/Geometry/roof\n/World/Looks\n/World/Looks/walls_mat\n/World/Looks/roof_mat\nroof binding: [Sdf.Path('/World/Looks/roof_mat')]\n"
+"2c1d2ec1e51e140d071c1a1e2c5a90081b8ecd5c": "/World\n/World/Geometry\n/World/Geometry/walls\n/World/Geometry/roof\n/World/Looks\n/World/Looks/walls_mat\n/World/Looks/roof_mat\nroof binding: [Sdf.Path('/World/Looks/roof_mat')]\n",
+"a2a3d82a335826500fb3df71f51f6876e543bbcd": "subLayers: ['./contents/shading.usda', './contents/geometry.usda']\nroof: (0.34, 0.74, 0.6)\ngeometry has Looks? False\n",
+"1c56fe0e60c9f81627d33a5ed56de00fac7db700": "before: (0.34, 0.74, 0.6)\nafter:  (0, 0, 1)\nsubLayers: ['./contents/shading.usda', './contents/geometry.usda']\n",
+"fb79e3adc8ec14cb77d95b0b9341dac0bcb1c13f": "12 robots composed from 4 layers\n"
 }

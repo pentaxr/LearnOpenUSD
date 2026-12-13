@@ -205,7 +205,7 @@ for spec in attr.GetPropertyStack():
 </table></div></div>""",
     widgets=[
         dict(kind="sorter", title="🧩 LIVERPS を並べ替える", desc="強い順（上が最強）に並べ替えてください。",
-             items=["Local", "Inherits", "VariantSets", "rElocates", "References", "Payloads", "Specializes"], top="最強", bottom="最弱", ok="正解！ L > I > V > E > R > P > S"),
+             items=[["L Local", "ローカル（最強）"], ["I Inherits", "継承"], ["V VariantSets", "バリアントセット"], ["E rElocates", "再配置"], ["R References", "リファレンス"], ["P Payloads", "ペイロード"], ["S Specializes", "特殊化（最弱）"]], top="最強", bottom="最弱", ok="正解！ L > I > V > E > R > P > S"),
         dict(kind="raw", title="🏆 どれが勝つ？", desc="オピニオンを持つアークを ON/OFF すると、勝つ値が変わります（1つのレイヤースタック内）。",
              html="""<div class="chips" id="lvC"></div><div class="log" id="lvO"></div>""",
              js="""{const A=[['L','Local'],['I','Inherits'],['V','VariantSets'],['E','rElocates'],['R','References'],['P','Payloads'],['S','Specializes']];const on={L:false,I:true,V:false,E:false,R:true,P:true,S:true};const C=document.getElementById('lvC'),O=document.getElementById('lvO');
