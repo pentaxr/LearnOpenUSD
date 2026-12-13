@@ -149,5 +149,9 @@
 "128cdf78ff193407a2bfbcddddd2fafb26bbaede": "No instancing            prims= 4702  instances=   0  prototypes=0\nInstancing               prims= 1641  instances=1450  prototypes=3\n/__Prototype_1 <- 1350 instances\n/__Prototype_2 <- 75 instances\n/__Prototype_3 <- 25 instances\nIsInstance: True | child IsInstanceProxy: True\nprototype of box: /__Prototype_1\n",
 "7e732ac394dc9ea2012ae4c84c6c884b731ca3e1": "rotate before: (0, 0, 45)\nInstancing               prims= 1641  instances=1450  prototypes=3\nNested instancing        prims=  212  instances=  25  prototypes=1\nbox is now proxy: True | rotate: None\n",
 "786a9eadb64d745f7a2fa63917a19b5fd3131190": "prototypes: 0\nIsInstance: False\n",
-"4b82d2367bf2202d15917402f1a8fd36540bea60": "Traverse(): 1552 | Traverse(TraverseInstanceProxies()): 4627\n"
+"4b82d2367bf2202d15917402f1a8fd36540bea60": "Traverse(): 1552 | Traverse(TraverseInstanceProxies()): 4627\n",
+"ea9c36cdde03bba75594ef5f1f2a94f6c6db9a21": "ERROR: CubeBox_18/SM_CubeBox_Decal_01>; authoring to an instance proxy is not allowed.'\nbox translate: (5.3999999999999995, 0, 20)\n",
+"cde1945bac5136122405a2febeadea9fdae6fb66": "Instancing               prims= 1641  instances=1450  prototypes=3\n2 de-instanced boxes     prims= 1645  instances=1448  prototypes=3\n2 allocated variant boxes prims= 1645  instances=1450  prototypes=4\nstatus: ALLOCATED\nprimvar refinement       prims= 1641  instances=1450  prototypes=3\n",
+"a31b585e7e2afb55fa50b6ef8805337925b55c40": "Instancing               prims= 1641  instances=1450  prototypes=3\nAd-hoc arc refinement    prims= 1645  instances=1450  prototypes=4\nsame prototype: True | has stamp: True\n",
+"8c71f4ff1e63ae6851ebc945a0e7df0a4961a5ec": "Instancing               prims= 1641  instances=1450  prototypes=3\nBroadcasted refinement   prims= 1646  instances=1450  prototypes=4\nstamped boxes on BoxPallet_03: 18\nstamped boxes on BoxPallet_02: 0\n"
 }
