@@ -147,3 +147,4 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--info);outline-offse
 .q .qen,.q .qja,.q button.opt,.exp,td,li,p{overflow-wrap:anywhere}
 body{overflow-x:clip}
 .card .f,.card .b{overflow-wrap:anywhere;overflow:hidden}
+.sort-row .lab{min-width:0;overflow-wrap:anywhere}.sort-row button{flex:none}
