@@ -126,5 +126,10 @@
 "2c1d2ec1e51e140d071c1a1e2c5a90081b8ecd5c": "/World\n/World/Geometry\n/World/Geometry/walls\n/World/Geometry/roof\n/World/Looks\n/World/Looks/walls_mat\n/World/Looks/roof_mat\nroof binding: [Sdf.Path('/World/Looks/roof_mat')]\n",
 "a2a3d82a335826500fb3df71f51f6876e543bbcd": "subLayers: ['./contents/shading.usda', './contents/geometry.usda']\nroof: (0.34, 0.74, 0.6)\ngeometry has Looks? False\n",
 "1c56fe0e60c9f81627d33a5ed56de00fac7db700": "before: (0.34, 0.74, 0.6)\nafter:  (0, 0, 1)\nsubLayers: ['./contents/shading.usda', './contents/geometry.usda']\n",
-"fb79e3adc8ec14cb77d95b0b9341dac0bcb1c13f": "12 robots composed from 4 layers\n"
+"fb79e3adc8ec14cb77d95b0b9341dac0bcb1c13f": "12 robots composed from 4 layers\n",
+"394cf24f0cb7877d3cf6db0ea9e7c1aeeb78369b": "roof has local primvar: False\ninherited from: /World.primvars:accentColor = (1, 0, 0)\n",
+"fb392a74846b6ef7939727fee77b86f6d7ddfb6a": "/World/Geometry.primvars:accentColor (0, 0, 1)\n",
+"437c5f18b22daeafa7f05f42b5b64de37423dd3f": "variant selections -> prototypes: 2\nprimvars           -> prototypes: 1\n",
+"fac1b06a19ae1d0a8dc2491da728d57c8f9043f7": "#usda 1.0\n(\n    defaultPrim = \"World\"\n    metersPerUnit = 0.01\n    upAxis = \"Y\"\n)\n\ndef Xform \"World\" (\n    prepend payload = @./contents.usda@\n)\n{\n}\n\n\nloaded:   ['Geometry', 'Looks']\nunloaded: []\n",
+"6f09b193068beeaf8f6bfd2d1d1e1141dcfca607": "Looks: brick (0.6, 0.2, 0.1)\nunloaded children: []\nlofted primvar: (1, 0, 0)\nlofted variantSets: ['exteriorType']\n"
 }
