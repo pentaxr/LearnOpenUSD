@@ -144,5 +144,10 @@
 "65fa567404603c6993687082f45308dc90380415": "upAxis: Y metersPerUnit: 1.0\n  [Error] MissingDefaultPrim\n  -> 1 error(s)\n",
 "200296bd2dee9a6d2a0c3c6b1eac9ffe8d0d363b": "30 validators, e.g.\n  usdGeomValidators:EncapsulationChecker\n  usdGeomValidators:StageMetadataChecker\n  usdLuxValidators:EncapsulationRulesValidator\n  usdShadeValidators:EncapsulationMaterialValidator\n  usdShadeValidators:EncapsulationRulesValidator\n  usdShadeValidators:MaterialBindingApiAppliedValidator\n  usdShadeValidators:MaterialBindingCollectionValidator\n  usdShadeValidators:MaterialBindingRelationships\n  usdSkelValidators:SkelBindingApiAppliedValidator\n  usdSkelValidators:SkelBindingApiValidator\n  usdUtilsValidators:PackageEncapsulationValidator\n  usdValidation:StageMetadataChecker\n",
 "90aa0505be094577a5b6c571b287b5813eeff2fd": "['/World']\ndefaultPrim: /World\nCube binding: [Sdf.Path('/World/Material_001')]\n  -> 0 error(s)\n",
-"80144bbe1d8d4f1f21896e1cf2961e6ca677bb6e": "upAxis: Z\nxformOpOrder: [xformOp:rotateX:unitsResolve]\nrotateX: 90.0\n  -> 0 error(s)\n"
+"80144bbe1d8d4f1f21896e1cf2961e6ca677bb6e": "upAxis: Z\nxformOpOrder: [xformOp:rotateX:unitsResolve]\nrotateX: 90.0\n  -> 0 error(s)\n",
+"db111d52b59af7af58ad705ad1afe6cf03fddc79": "{'CubeBox': 1350, 'BlockPallet': 75, 'BulkStorageRack': 25}\nNo instancing            prims= 4702  instances=   0  prototypes=0\nlayers used: 6\n",
+"128cdf78ff193407a2bfbcddddd2fafb26bbaede": "No instancing            prims= 4702  instances=   0  prototypes=0\nInstancing               prims= 1641  instances=1450  prototypes=3\n/__Prototype_1 <- 1350 instances\n/__Prototype_2 <- 75 instances\n/__Prototype_3 <- 25 instances\nIsInstance: True | child IsInstanceProxy: True\nprototype of box: /__Prototype_1\n",
+"7e732ac394dc9ea2012ae4c84c6c884b731ca3e1": "rotate before: (0, 0, 45)\nInstancing               prims= 1641  instances=1450  prototypes=3\nNested instancing        prims=  212  instances=  25  prototypes=1\nbox is now proxy: True | rotate: None\n",
+"786a9eadb64d745f7a2fa63917a19b5fd3131190": "prototypes: 0\nIsInstance: False\n",
+"4b82d2367bf2202d15917402f1a8fd36540bea60": "Traverse(): 1552 | Traverse(TraverseInstanceProxies()): 4627\n"
 }
