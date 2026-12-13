@@ -89,5 +89,8 @@
 "fd0c6bd7d466874c827699cb3d267471a7554225": "/World: visibility=inherited purpose=default\n/World/Cube: visibility=inherited purpose=default\n/World/Proxy: visibility=inherited purpose=proxy\n/World/Hidden: visibility=invisible purpose=default\nWorld bound: [(-1, -1, -1)...(1, 1, 1)]\n",
 "26c9cff0a17c08d448fe69fd9963e551f8342f14": "fallback MPU: 0.01 upAxis: Y\nMPU: 0.0254 up: Z tcps: 48.0 kgpu: 0.001\n#usda 1.0\n(\n    kilogramsPerUnit = 0.001\n    metersPerUnit = 0.0254\n    timeCodesPerSecond = 48\n    upAxis = \"Z\"\n)\n\n\n",
 "be2693915fd21848b1052ed1878dbf82b8fee737": "1m_cube_cm.usda: size 100.0 x MPU 0.01 = 1.0 m\n1m_cube_mm.usda: size 1000.0 x MPU 0.001 = 1.0 m\nCubeCm: composed size 100.0 -> 0.1 m in the mm scene\nCubeMm: composed size 1000.0 -> 1.0 m in the mm scene\n",
-"87a37671e7ca40ecc587d730b909a809f19a7363": "time samples in the 24fps scene: [0.0, 48.0]\nx at t=24 (1 sec): 0.0  x at t=48 (2 sec): 5.0\n"
+"87a37671e7ca40ecc587d730b909a809f19a7363": "time samples in the 24fps scene: [0.0, 48.0]\nx at t=24 (1 sec): 0.0  x at t=48 (2 sec): 5.0\n",
+"70d370d452c90b110c752b85d459bf4323f7ccb2": "prim stack: [('look.usda', Sdf.SpecifierOver), ('model.usda', Sdf.SpecifierDef)]\nradius property stack: ['model.usda']\ncomposed: Sphere 2.0 [(1, 0, 0)]\n",
+"2395379dd989104346f50a1206859899ffbcf5e4": "/World/Geometry/Cube Cube layer stack: ['sublayerB.usda', 'sublayerA.usda']\n/World/Geometry/Sphere Sphere layer stack: ['sublayerB.usda']\nCube size: 50.0\nspecifier of Geometry: Sdf.SpecifierDef\n",
+"3d1a773eae0a85b8849553797ee76fbe91bdcc87": "subLayers: ['./contents/shading.usd', './contents/geometry.usd']\nTower binding: [Sdf.Path('/Looks/Glass')]\n  ./contents/shading.usd -> ['./textures.usda']\n  ./contents/geometry.usd -> []\nafter remove: ['./contents/geometry.usd']\n"
 }
