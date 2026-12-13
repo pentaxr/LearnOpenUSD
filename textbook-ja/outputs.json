@@ -60,5 +60,12 @@
 "c283ad3bc98c314961cc49ace1a6b7ab607f8ec0": "inherited: ['primvars:myColor']\nindexed: True flattened: [(0, 0), (1, 0), (1, 0), (0, 0)]\n",
 "88200b597ff65fef73d3a13cbe14a6fba65a09e6": "fallback        : (1, 1, 1)\nStaticCube Def  : (1.5, 1.5, 1.5)\nAnimCube Default: (1.5, 1.5, 1.5)\nAnimCube Earliest: (2.5, 2.5, 2.5)\nAnimCube t=1 (clamped): (2.5, 2.5, 2.5)\nAnimCube t=90 (interp): (3.75, 3.75, 3.75)\n",
 "0311a429847da8b74f31e5735be69402e4084256": "- opinion: strong\n- source: layer_2\n- unique_layer_value: layer_1_unique_value\n- userDocBrief: Base class to endow a prim with a configurable \naffine transformation (e.g. translate, rotate, scale, etc.).\ntargets: ['/World/Looks/LookB', '/World/Looks/LookA']\n",
-"46d389f81725933624fe661ec92a8c409aed94d0": "- opinion: strong\n- source: layer_2\n- unique_layer_value: layer_1_unique_value\ntargets: ['/World/Looks/LookB', '/World/Looks/LookA']\n"
+"46d389f81725933624fe661ec92a8c409aed94d0": "- opinion: strong\n- source: layer_2\n- unique_layer_value: layer_1_unique_value\ntargets: ['/World/Looks/LookB', '/World/Looks/LookA']\n",
+"52576059567b5b64821fb65bd62c86fd326093ca": "time samples: [0.0, 1.0, 2.0, 3.0]\nvalues: {0: 0.0, 0.5: 0.5, 1: 1.0, 2: 10.0, 2.5: 10.5, 3: 11.0}\n",
+"22eae0bc97804ec730a21fbb1d630db6dfe9e2da": "frame  Full  Half  Delayed\n    0  0.00  0.00  0.00\n   12  3.00  1.50  0.00\n   24  6.00  3.00  3.00\n   36  6.00  4.50  6.00\n   48  6.00  6.00  6.00\n",
+"5da338bae886c750405b5a2cb5e6fe7ef2650afa": "\n[ERROR]\nTraceback (most recent call last):\n  File \"<string>\", line 18, in <module>\n    Usd.Stage.Open(good).OverridePrim(\"/Clip\").CreateAttribute(\"size\", Sdf.ValueTypeNames.Double)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Accessed invalid expired prim </Clip> \n",
+"0f360bb043c9abfde136410cf290a6eeaa3cced8": "type: float Get(24): 90.0 HasSpline: True\nGet(100) (past last knot, held): 180.0\nafter Set sample -> HasSpline: False Get(24): 5.0\n",
+"8775620e1c0dc7270cadd048e0578ae80b547798": "t=0: 0.0\nt=12: 45.0\nt=24: 90.0\nt=48: 180.0\nt=96: 360.0\n",
+"150946c5d2448b4599a0cfd60f47b2efa6cd44ba": "t=45: 6.00  t=75: 6.00  t=120: -12.00\nt=24 Left: 2.0 Right: 0.0\n",
+"95672716e398cbdd9b090a752a4b2d8715465caf": "manifest=None                 samples=[0.0, 1.0, 2.0] Get(0)=0.0\nmanifest=manifest_good.usda   samples=[0.0, 1.0, 2.0] Get(0)=0.0\nmanifest=manifest_empty.usda  samples=[] Get(0)=None\nomit assetPaths samples=[] Get(0)=None\nomit primPath   samples=[] Get(0)=None\nomit active     samples=[] Get(0)=None\n"
 }
