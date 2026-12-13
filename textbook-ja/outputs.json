@@ -153,5 +153,10 @@
 "ea9c36cdde03bba75594ef5f1f2a94f6c6db9a21": "ERROR: CubeBox_18/SM_CubeBox_Decal_01>; authoring to an instance proxy is not allowed.'\nbox translate: (5.3999999999999995, 0, 20)\n",
 "cde1945bac5136122405a2febeadea9fdae6fb66": "Instancing               prims= 1641  instances=1450  prototypes=3\n2 de-instanced boxes     prims= 1645  instances=1448  prototypes=3\n2 allocated variant boxes prims= 1645  instances=1450  prototypes=4\nstatus: ALLOCATED\nprimvar refinement       prims= 1641  instances=1450  prototypes=3\n",
 "a31b585e7e2afb55fa50b6ef8805337925b55c40": "Instancing               prims= 1641  instances=1450  prototypes=3\nAd-hoc arc refinement    prims= 1645  instances=1450  prototypes=4\nsame prototype: True | has stamp: True\n",
-"8c71f4ff1e63ae6851ebc945a0e7df0a4961a5ec": "Instancing               prims= 1641  instances=1450  prototypes=3\nBroadcasted refinement   prims= 1646  instances=1450  prototypes=4\nstamped boxes on BoxPallet_03: 18\nstamped boxes on BoxPallet_02: 0\n"
+"8c71f4ff1e63ae6851ebc945a0e7df0a4961a5ec": "Instancing               prims= 1641  instances=1450  prototypes=3\nBroadcasted refinement   prims= 1646  instances=1450  prototypes=4\nstamped boxes on BoxPallet_03: 18\nstamped boxes on BoxPallet_02: 0\n",
+"38d0cb8f1ebb40a5b67e824567d71965846f845d": "instances: 2000\nboxes: 1916 | pallets: 84\nPrototypes in Traverse(): False\nPrototypes in TraverseAll(): True\ninstance 0 at (-138.3043670654297, -62.199554443359375, -0.054152488708496094)\n",
+"ba845ddfdd6f577fa0ac4e0df9df622e7fcbd2c5": "PI local : (10, 2, 0)\nworld    : (10, 2, 100)\n",
+"358e5018b9cc36aae5b51ae49d40b543770d0483": "inactiveIds: SdfInt64ListOp(Explicit Items: [1228])\nvisible transforms: 1999\nsame place: True\ninvisibleIds @10: [5]\n",
+"c222af851cebd5c9f2d7b2abee01fcf231fb6c2d": "prototype opinion: [1.0]\nafter Block: None | has value: False\ninstancer primvar: vertex 2000\n",
+"f932d98c4cee474a595d3d82a68cce03dce157c8": "[Sdf.Path('/PI/Prototypes/A'), Sdf.Path('/PI/Prototypes/B')]\n[0, 1, 0, 1]\n"
 }
