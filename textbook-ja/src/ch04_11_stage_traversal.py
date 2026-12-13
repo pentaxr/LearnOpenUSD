@@ -1,0 +1,199 @@
+"""4-11 ステージの走査（Stage Traversal）"""
+
+BODY = r"""
+<h3>ステージの走査とは</h3>
+<p>ステージの走査（Stage Traversal）は、シーンデータを問い合わせたり編集したりするために、ステージのシーングラフをたどる処理です。子プリムを順に見る、親にさかのぼる、階層をたどって目的のプリムを探す、などを行います。</p>
+
+<h3>しくみ</h3>
+<ul>
+<li>走査は <b><code>Usd.PrimRange</code></b> イテレーターで行う。<code>Usd.Stage.Traverse</code> も PrimRange を返す</li>
+<li>違い：<code>PrimRange</code> は<b>開始プリムを引数</b>に取り、<code>Stage.Traverse</code> は<b>疑似ルート</b>から始める</li>
+<li>プリムを1つずつ<b class="k">深さ優先（depth-first）</b>で歩く。不要な枝は<b>述語</b>や <code>PruneChildren</code> で飛ばして最適化できる</li>
+</ul>
+<table>
+<tr><th>モード</th><th>動き</th></tr>
+<tr><td>Default</td><td>子プリムを順に訪れる</td></tr>
+<tr><td>PreAndPostVisit</td><td>各プリムを<b>2回</b>訪れる：入るとき（pre）と、子の階層から「出る」とき（post）</td></tr>
+</table>
+
+<h3>述語（predicate）</h3>
+<table>
+<tr><th>述語</th><th>条件</th><th>対応するメソッド</th></tr>
+<tr><td><code>Usd.PrimIsActive</code></td><td>active メタデータが True</td><td>IsActive()</td></tr>
+<tr><td><code>Usd.PrimIsLoaded</code></td><td>（祖先の）ペイロードがロード済み</td><td>IsLoaded()</td></tr>
+<tr><td><code>Usd.PrimIsModel</code></td><td>kind が model のサブ kind</td><td>IsModel()</td></tr>
+<tr><td><code>Usd.PrimIsGroup</code></td><td>kind が group</td><td>IsGroup()</td></tr>
+<tr><td><code>Usd.PrimIsAbstract</code></td><td>指定子が class</td><td>IsAbstract()</td></tr>
+<tr><td><code>Usd.PrimIsDefined</code></td><td>指定子が def</td><td>IsDefined()</td></tr>
+</table>
+<ul>
+<li><code>Stage.Traverse()</code> は<b class="k">アクティブ・ロード済み・定義済み・非抽象</b>のプリムを深さ優先で返す（＝デフォルト述語）</li>
+<li><code>Stage.TraverseAll()</code> は<b>すべて</b>のプリム</li>
+</ul>
+<div class="box warn"><span class="lbl">注意：ビット演算子で組み合わせる</span>述語は <code>&amp;</code>・<code>|</code>・<code>~</code> で組み合わせる。<code>and</code> / <code>or</code> / <code>not</code> は<b>意図どおりに動かない</b>。<br><code>Usd.PrimIsActive and Usd.PrimIsLoaded</code> は、Python の評価で単に後ろの <code>PrimIsLoaded</code> だけになる（補足）。</div>
+<div class="box note"><span class="lbl">効率</span>大きなステージでは全体の Traverse より、特定のプリムの子（<code>GetAllChildren</code>）や <code>PrimRange(prim)</code> から始めるなど、訪れるプリムを減らすのが効率的。</div>
+"""
+
+SETUP = '''
+from pxr import Usd, UsdGeom, UsdLux, UsdShade
+
+stage = Usd.Stage.CreateNew("stage_traversal.usda")
+world = UsdGeom.Xform.Define(stage, "/World")
+stage.SetDefaultPrim(world.GetPrim())
+UsdGeom.Xform.Define(stage, "/World/Box")
+UsdGeom.Scope.Define(stage, "/World/Box/Geometry")
+UsdGeom.Cube.Define(stage, "/World/Box/Geometry/Cube")
+UsdGeom.Scope.Define(stage, "/World/Box/Materials")
+UsdShade.Material.Define(stage, "/World/Box/Materials/BoxMat")
+UsdGeom.Scope.Define(stage, "/World/Environment")
+UsdLux.DistantLight.Define(stage, "/World/Environment/SkyLight")
+stage.Save()
+'''
+
+CH = dict(
+    id="4-11", part=4, title="ステージの走査", title_en="Stage Traversal",
+    domains=["pipe", "dbg", "vis"],
+    sources=[("Stage Traversal", "beyond-basics/stage-traversal.html")],
+    learn=[
+        "走査は Usd.PrimRange（Stage.Traverse は疑似ルートから）",
+        "深さ優先。Default と PreAndPostVisit の2モード",
+        "述語 PrimIsActive / Loaded / Model / Group / Abstract / Defined",
+        "述語はビット演算子 & | ~ で組み合わせる",
+        "<code>PruneChildren</code> で枝を飛ばす",
+    ],
+    body=BODY,
+    examples=[
+        dict(title="例1・2：深さ優先の走査と型でのふるい分け", run=True, py=SETUP + '''
+stage = Usd.Stage.Open("stage_traversal.usda")
+for prim in stage.Traverse():          # 深さ優先
+    print(prim.GetPath())
+
+scopes = xforms = 0
+for prim in stage.Traverse():
+    if UsdGeom.Scope(prim):            # 型が合わなければ無効＝False
+        scopes += 1
+    elif UsdGeom.Xform(prim):
+        xforms += 1
+print("Scope:", scopes, "Xform:", xforms)
+''', usda_title="stage_traversal.usda（構造）", usda='''
+# Box の子孫が Environment より先に訪れられる
+def Xform "World"
+{
+    def Xform "Box"
+    {
+        def Scope "Geometry"
+        {
+            def Cube "Cube" {}
+        }
+        def Scope "Materials"
+        {
+            def Material "BoxMat" {}
+        }
+    }
+    def Scope "Environment"
+    {
+        def DistantLight "SkyLight" {}
+    }
+}
+'''),
+        dict(title="例3・4：子だけ／PrimRange／Prune／PreAndPostVisit", run=True, py=SETUP + '''
+stage = Usd.Stage.Open("stage_traversal.usda")
+print("children of default prim:", [str(c.GetPath()) for c in stage.GetDefaultPrim().GetAllChildren()])
+print("PrimRange(/World/Box):", [str(p.GetPath()) for p in Usd.PrimRange(stage.GetPrimAtPath("/World/Box"))])
+
+# PruneChildren は iter() で得たイテレーターに対して呼ぶ
+it = iter(Usd.PrimRange.Stage(stage))
+visited = []
+for prim in it:
+    visited.append(prim.GetName() or "/")
+    if prim.GetName() == "Box":
+        it.PruneChildren()             # Box の子を飛ばす
+print("pruned:", visited)
+
+# pre / post で2回訪れる
+it = iter(Usd.PrimRange.PreAndPostVisit(stage.GetPrimAtPath("/World/Box/Geometry")))
+print([("post " if it.IsPostVisit() else "pre ") + p.GetName() for p in it])
+'''),
+        dict(title="補足：述語の組み合わせと and の落とし穴", run=True, py=SETUP + '''
+stage = Usd.Stage.Open("stage_traversal.usda")
+stage.GetPrimAtPath("/World/Box").SetActive(False)
+stage.CreateClassPrim("/_Template")
+
+print("Traverse()   :", [str(p.GetPath()) for p in stage.Traverse()])
+print("TraverseAll():", [str(p.GetPath()) for p in stage.TraverseAll()])
+pred = Usd.PrimIsDefined & ~Usd.PrimIsActive
+print("defined & ~active:", [str(p.GetPath()) for p in stage.TraverseAll() if pred(p)])
+bad = Usd.PrimIsActive and Usd.PrimIsLoaded
+print("'and' gives just the 2nd term:", bad is Usd.PrimIsLoaded)
+'''),
+    ],
+    api_table="""<div class="box note"><span class="lbl">API 早見表</span><div class="scroll-x"><table>
+<tr><th>API</th><th>何をする</th></tr>
+<tr><td><code>stage.Traverse()</code></td><td>アクティブ・ロード済み・定義済み・非抽象を深さ優先</td></tr>
+<tr><td><code>stage.TraverseAll()</code></td><td>すべてのプリム</td></tr>
+<tr><td><code>Usd.PrimRange(prim, predicate=...)</code></td><td>指定プリムから、述語つき</td></tr>
+<tr><td><code>Usd.PrimRange.Stage(stage)</code></td><td>ステージ全体の PrimRange</td></tr>
+<tr><td><code>Usd.PrimRange.PreAndPostVisit(prim)</code> / <code>it.IsPostVisit()</code></td><td>pre/post 訪問</td></tr>
+<tr><td><code>it = iter(range); it.PruneChildren()</code></td><td>今のプリムの子を飛ばす</td></tr>
+<tr><td><code>prim.GetChildren()</code> / <code>GetAllChildren()</code></td><td>直下の子だけ</td></tr>
+</table></div></div>""",
+    widgets=[
+        dict(kind="raw", title="🚶 走査の順番を見る", desc="モードと Prune を選ぶと、訪れる順番が番号で表示されます。",
+             html="""<div class="chips" id="stM"><button type="button" data-v="def">Traverse()</button><button type="button" data-v="prune">Box で Prune</button><button type="button" data-v="pp">PreAndPostVisit</button></div><ol class="small" id="stL" style="padding-left:22px;margin:8px 0"></ol>""",
+             js="""{const T=[['World',[['Box',[['Geometry',[['Cube',[]]]],['Materials',[['BoxMat',[]]]]]],['Environment',[['SkyLight',[]]]]]]];let m='def';const L=document.getElementById('stL');
+const walk=(n,d,o)=>{for(const[nm,c]of n){o.push(['pre',nm,d]);if(!(m==='prune'&&nm==='Box'))walk(c,d+1,o);if(m==='pp')o.push(['post',nm,d])}return o};
+const d=()=>{document.querySelectorAll('#stM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));L.innerHTML=walk(T,0,[]).map(([k,n,dp])=>'<li style="margin-left:'+dp*10+'px">'+(m==='pp'?'<span class="pn">'+k+'</span> ':'')+n+'</li>').join('')};
+document.getElementById('stM').addEventListener('click',e=>{const b=e.target.closest('button');if(b){m=b.dataset.v;d()}});d();}"""),
+    ],
+    cards=[
+        ["Stage Traversal", "ステージの走査", "シーングラフをたどって問い合わせ・編集する。"],
+        ["UsdPrimRange", "Usd.PrimRange", "走査のイテレーター。開始プリムを取る。"],
+        ["Depth-first", "深さ優先", "子孫をたどり切ってから兄弟へ。"],
+        ["PreAndPostVisit", "PreAndPostVisit", "入るときと出るときの2回訪れるモード。"],
+        ["Predicate", "述語", "走査を事前にふるい分ける条件。& | ~ で組み合わせる。"],
+        ["PruneChildren", "PruneChildren", "今のプリムの子孫を飛ばす。"],
+        ["TraverseAll", "TraverseAll", "非アクティブや class も含め全部。"],
+    ],
+    traps=[
+        ("Traverse の既定", "active・loaded・defined・non-abstract。class、over だけ、非アクティブ、未ロードは出ない。"),
+        ("and / or は使えない", "述語の組み合わせは & | ~。and は後ろの項になるだけ。"),
+        ("PruneChildren は iter() に", "for prim in range ではなく it = iter(range) に対して呼ぶ。"),
+        ("Traverse と PrimRange の違い", "Traverse は疑似ルートから、PrimRange は任意の開始プリムから。"),
+        ("深さ優先", "Box の子孫がすべて Environment より先。"),
+    ],
+    quiz=[
+        dict(d="Pipeline Development", en="Which prims does Usd.Stage.Traverse() yield by default?", ja="Stage.Traverse() が既定で返すプリムは？",
+             o=[["All prims", "すべて"], ["Active, loaded, defined, non-abstract prims", "アクティブ・ロード済み・定義済み・非抽象"], ["Only model prims", "モデルのみ"], ["Only prims in the root layer", "ルートのみ"]], a=1,
+             x="TraverseAll はすべて。"),
+        dict(d="Debugging and Troubleshooting", en="A developer writes predicate = Usd.PrimIsActive and Usd.PrimIsLoaded. What is wrong?", ja="predicate = Usd.PrimIsActive and Usd.PrimIsLoaded の問題は？",
+             o=[["Nothing", "問題なし"], ["Boolean 'and' does not combine predicates; use & (bitwise)", "and では組み合わせられない。& を使う"], ["PrimIsLoaded does not exist", "存在しない"], ["Predicates must be strings", "文字列が必要"]], a=1,
+             x="Always combine traversal predicates with bitwise operators."),
+        dict(d="Pipeline Development", en="What is the difference between Usd.PrimRange and Usd.Stage.Traverse?", ja="Usd.PrimRange と Stage.Traverse の違いは？",
+             o=[["PrimRange is breadth-first", "PrimRange は幅優先"], ["PrimRange takes a starting prim; Traverse starts from the pseudo-root", "PrimRange は開始プリムを取り、Traverse は疑似ルートから"], ["Traverse is slower", "Traverse は遅い"], ["No difference", "違いなし"]], a=1,
+             x="Traverse も PrimRange を返す。"),
+        dict(d="Pipeline Development", en="How do you skip all descendants of the current prim during a traversal?", ja="走査中、今のプリムの子孫を飛ばすには？",
+             o=[["break", ""], ["Call PruneChildren() on the iterator obtained with iter()", "iter() で得たイテレーターの PruneChildren()"], ["prim.SetActive(False)", ""], ["continue", ""]], a=1,
+             x="You must use iter() to invoke iterator methods."),
+        dict(d="Visualization", en="Which traversal mode visits each prim twice?", ja="各プリムを2回訪れるモードは？",
+             o=[["Default", ""], ["PreAndPostVisit", ""], ["TraverseAll", ""], ["PrimIsModel", ""]], a=1,
+             x="入るとき（pre）と出るとき（post）。"),
+        dict(d="Pipeline Development", en="Which predicate corresponds to prim.IsAbstract()?", ja="prim.IsAbstract() に対応する述語は？",
+             o=[["Usd.PrimIsDefined", ""], ["Usd.PrimIsAbstract", ""], ["Usd.PrimIsGroup", ""], ["Usd.PrimIsActive", ""]], a=1,
+             x="指定子が class。"),
+        dict(d="Debugging and Troubleshooting", en="A class prim /_Template does not appear in stage.Traverse(). How can you see it?", ja="class の /_Template が Traverse() に出ない。見るには？",
+             o=[["It does not exist", "存在しない"], ["Use stage.TraverseAll() or a predicate that allows abstract prims", "TraverseAll() か抽象を許す述語"], ["Save the stage", "保存"], ["Use GetChildren on the pseudo-root only", "疑似ルートの GetChildren のみ"]], a=1,
+             x="既定の述語は非抽象のみ。"),
+        dict(d="Pipeline Development", en="In which order does traversal visit prims?", ja="走査はどの順で訪れる？",
+             o=[["Breadth-first", "幅優先"], ["Depth-first", "深さ優先"], ["Alphabetical across the stage", "全体でアルファベット順"], ["Random", "ランダム"]], a=1,
+             x="Traversals operate by walking prim by prim in depth-first order."),
+    ],
+    summary=[
+        "走査は Usd.PrimRange。Stage.Traverse は疑似ルートから",
+        "深さ優先。PreAndPostVisit で pre/post の2回",
+        "Traverse の既定＝active・loaded・defined・non-abstract。TraverseAll は全部",
+        "述語は & | ~ で組み合わせる（and は不可）",
+        "PruneChildren（iter() のイテレーターで）や開始プリムの指定で効率化",
+    ],
+    new_terms="深さ優先（Depth-first）／述語（Predicate）",
+    next="<p>第4部の11章目。次は <b>4-12 Hydra</b> です。</p>",
+)
