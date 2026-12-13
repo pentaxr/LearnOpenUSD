@@ -67,5 +67,10 @@
 "0f360bb043c9abfde136410cf290a6eeaa3cced8": "type: float Get(24): 90.0 HasSpline: True\nGet(100) (past last knot, held): 180.0\nafter Set sample -> HasSpline: False Get(24): 5.0\n",
 "8775620e1c0dc7270cadd048e0578ae80b547798": "t=0: 0.0\nt=12: 45.0\nt=24: 90.0\nt=48: 180.0\nt=96: 360.0\n",
 "150946c5d2448b4599a0cfd60f47b2efa6cd44ba": "t=45: 6.00  t=75: 6.00  t=120: -12.00\nt=24 Left: 2.0 Right: 0.0\n",
-"95672716e398cbdd9b090a752a4b2d8715465caf": "manifest=None                 samples=[0.0, 1.0, 2.0] Get(0)=0.0\nmanifest=manifest_good.usda   samples=[0.0, 1.0, 2.0] Get(0)=0.0\nmanifest=manifest_empty.usda  samples=[] Get(0)=None\nomit assetPaths samples=[] Get(0)=None\nomit primPath   samples=[] Get(0)=None\nomit active     samples=[] Get(0)=None\n"
+"95672716e398cbdd9b090a752a4b2d8715465caf": "manifest=None                 samples=[0.0, 1.0, 2.0] Get(0)=0.0\nmanifest=manifest_good.usda   samples=[0.0, 1.0, 2.0] Get(0)=0.0\nmanifest=manifest_empty.usda  samples=[] Get(0)=None\nomit assetPaths samples=[] Get(0)=None\nomit primPath   samples=[] Get(0)=None\nomit active     samples=[] Get(0)=None\n",
+"e21595699d5e033238f7f377f09c743ca31bfa97": "IsCustom: True doc: The weight of the package in kilograms.\nWeight of Box: 4.25\n",
+"ce98141867aa0ed8bc49985ab481233c35c18f22": "acme:sensor:humidity = 45.0\nacme:sensor:pressure = 101.30000305175781\nacme:sensor:temperature = 22.5\nacme:sensor:timestamp = 2025-01-09T14:30:00Z\n",
+"edc2dee7de183d5a9afd060940c907ece719bf58": "x custom: True y custom: False values: 1.0 2.0\n#usda 1.0\n\ndef Xform \"ExamplePrim\"\n{\n    custom float x = 1\n    float y = 2\n}\n\n\n",
+"f9cf5c03360b386a37c745eecdbb97d6996b287c": "{'department': 'set_dress', 'identifier': Sdf.AssetPath(authoredPath='asset://chairs/chair_a.usd'), 'name': 'chair_a', 'version': 'v003'}\n",
+"68d5f317b3acf921445e7bb2c93e7df69d02c2a5": "Composed: {'department': 'set_dress', 'identifier': Sdf.AssetPath(authoredPath='asset://chairs/chair_a.usd'), 'name': 'chair_a', 'version': 'v003'}\nHasAuthoredAssetInfo: True\nversion: v004 | name: chair_a | department: set_dress\n#usda 1.0\n\ndef \"World\"\n{\n    def Xform \"Chair_1\" (\n        assetInfo = {\n            string version = \"v004\"\n        }\n        prepend references = @./chair_a.usda@\n    )\n    {\n    }\n}\n\n\n"
 }
