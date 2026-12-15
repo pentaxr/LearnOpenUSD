@@ -274,7 +274,7 @@ TEMPLATE = """<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eeefe3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1e201a" media="(prefers-color-scheme: dark)">
 <title>{title}｜OpenUSD 日本語テキスト</title>
@@ -326,7 +326,7 @@ INDEX = """<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eeefe3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1e201a" media="(prefers-color-scheme: dark)">
 <title>OpenUSD 日本語テキストブック</title>
