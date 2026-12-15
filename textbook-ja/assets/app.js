@@ -1,7 +1,13 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* 読書進捗バー */
-addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+/* 前回の続き（目次で使う） */
+try{localStorage.setItem('lousd-ja-last',CH.id)}catch(_){}
+/* 章内ナビ：使わない項目を隠し、今いる項目を強調 */
+(()=>{const links=$$('nav.toc a');links.forEach(a=>{if(!document.getElementById(a.hash.slice(1)))a.remove()});
+  const L=$$('nav.toc a'),secs=L.map(a=>document.getElementById(a.hash.slice(1)));let cur=null;
+  const upd=()=>{const y=120;let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<=y+4)k=i});
+    if(k!==cur){cur=k;L.forEach((a,i)=>a.setAttribute('aria-current',i===k?'true':'false'));const a=L[k],n=a.parentNode;n.scrollTo({left:a.offsetLeft-n.clientWidth/2+a.clientWidth/2,behavior:'smooth'})}};
+  addEventListener('scroll',upd,{passive:true});upd();})();
 /* タブ */
 $$('.tabs').forEach(t=>t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=t.dataset.group;
   $$('button',t).forEach(x=>x.setAttribute('aria-selected',x===b));
@@ -10,8 +16,10 @@ $$('.tabs').forEach(t=>t.addEventListener('click',e=>{const b=e.target.closest('
 document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const t=b.closest('.code').querySelector('pre').innerText;
   try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)},()=>{b.textContent='×'})}catch(_){b.textContent='×'}});
 /* 用語カード */
-$('#cards .cards').innerHTML=CH.cards.map(c=>`<div class="card" tabindex="0"><div class="in"><div class="f">${c[0]}<small>タップで裏返す</small></div><div class="b"><strong>${c[1]}</strong>${c[2]}</div></div></div>`).join('');
-$('#cards .cards').addEventListener('click',e=>{const c=e.target.closest('.card');c&&c.classList.toggle('flip')});
+$('#cards .cards').innerHTML=CH.cards.map(c=>`<div class="card" tabindex="0" role="button" aria-pressed="false"><div class="in"><div class="f" lang="en">${c[0]}<small lang="ja">タップで意味を見る</small></div><div class="b"><strong>${c[1]}</strong>${c[2]}</div></div></div>`).join('');
+const flip=c=>{c.classList.toggle('flip');c.setAttribute('aria-pressed',c.classList.contains('flip'))};
+$('#cards .cards').addEventListener('click',e=>{const c=e.target.closest('.card');c&&flip(c)});
+$('#cards .cards').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(c)}});
 /* クイズ */
 let score=0,answered=0;
 $('.quiz').innerHTML=CH.quiz.map((q,i)=>`<div class="q" data-i="${i}"><div class="qn">Q${i+1}｜${q.d}</div><div class="qen">${q.en}</div><div class="qja">${q.ja}</div>${q.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${'ABCD'[j]}. ${o[0]}${o[1]?`<span class="ja">${o[1]}</span>`:''}</button>`).join('')}<div class="exp"><b>正解 ${'ABCD'[q.a]}</b>　${q.x}</div></div>`).join('');

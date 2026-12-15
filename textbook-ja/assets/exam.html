@@ -2,32 +2,40 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+%%HEADJS%%
 <title>9-1 模擬試験（NCP-OUSD 本番形式）｜OpenUSD 日本語テキスト</title>
 <meta name="claude:search" content="OpenUSD 認定試験 NCP-OUSD の本番形式の模擬試験。英語の4択65問、120分タイマー、8ドメインの比率どおりの出題、採点後にドメイン別の正答率と日本語の解説、復習する章へのリンク。">
 <style>%%CSS%%
-.ex-top{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 0}
-.ex-top .tm{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px}
-.ex-top .tm.low{color:var(--warn)}
-.ex-top .pg{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.ex-top .pg i{display:block;height:100%;background:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px;margin:8px 0}
-.grid button{height:34px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;position:relative}
-.grid button.ans{background:var(--info-bg);border-color:var(--info)}
-.grid button.cur{outline:2px solid var(--accent)}
-.grid button.flag::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
-.grid button.ok{background:var(--ok-bg);border-color:var(--accent)}.grid button.ng{background:var(--warn-bg);border-color:var(--warn)}
-.q button.opt.sel{border-color:var(--info);background:var(--info-bg);font-weight:700}
-.exnav{display:flex;gap:8px;margin-top:10px}.exnav button{flex:1}
-.wbtn.sub{background:var(--card);color:var(--ink);border-color:var(--line)}
-.big{font-size:40px;font-weight:900;line-height:1.1}
-.rv{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-.hidden{display:none}
+.ex-top{position:sticky;top:56px;z-index:6;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0}
+.ex-top .tm{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-radius:var(--r-s);padding:2px 10px}
+.ex-top .tm.low{background:var(--md-error-container);color:var(--md-on-error-container)}
+.ex-top .tm.low::before{content:"残りわずか ";font-size:14px;font-weight:400}
+.ex-top .pg{flex:1;height:8px;border-radius:99px;background:var(--md-surface-highest);overflow:hidden}.ex-top .pg i{display:block;height:100%;background:var(--md-primary);border-radius:99px}
+.ex-top .small{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:12px 0}
+.grid button{height:44px;border-radius:var(--r-s);border:1px solid var(--md-outline-variant);background:transparent;color:var(--md-on-surface);font-size:14px;position:relative;font-variant-numeric:tabular-nums}
+.grid button.ans{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent;font-weight:700}
+.grid button.cur{outline:3px solid var(--md-primary);outline-offset:1px}
+.grid button.flag::after{content:"⚑";position:absolute;top:0;right:3px;font-size:14px;line-height:1.2;color:var(--c-warn)}
+.grid button.ok{background:var(--md-primary-container);color:var(--md-on-primary-container);border-color:var(--md-primary)}
+.grid button.ng{background:var(--md-error-container);color:var(--md-on-error-container);border-color:var(--md-error)}
+.grid button.ok::after,.grid button.ng::after{position:absolute;top:0;right:3px;font-size:14px;line-height:1.2}
+.grid button.ok::after{content:"✓"}.grid button.ng::after{content:"✗"}
+.q button.opt.sel{border:2px solid var(--md-primary);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-weight:700}
+.q button.opt.sel::after{content:"✓ 選択中";display:block;font-size:14px;margin-top:4px}
+.exnav{display:flex;gap:8px;margin-top:12px}.exnav button{flex:1;padding:0 8px}
+.big{font-size:48px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--md-primary)}
+.rv{margin-top:14px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
+%%APPBAR%%
 <div class="wrap">
+<main id="main">
 <header class="hero">
-  <div class="crumb"><a href="index.html">目次</a> ／ 第9部 模擬試験 ／ 9-1</div>
+  <div class="crumb"><span class="ch-no">9-1</span><span>第9部　模擬試験</span></div>
   <h1>模擬試験（本番形式）<small>NCP-OUSD Mock Exam — %%N%% questions / %%MINS%% min</small></h1>
   <div class="src">本書の第0〜8部の内容から作った練習問題です。実際の試験問題ではありません。</div>
 </header>
@@ -47,7 +55,7 @@
 </section>
 
 <div id="exam" class="hidden">
-<div class="ex-top"><span class="tm" id="tm">120:00</span><div class="pg"><i id="pg"></i></div><span class="small" id="cnt"></span></div>
+<div class="ex-top"><span class="tm" id="tm" role="timer" aria-label="残り時間">120:00</span><div class="pg"><i id="pg"></i></div><span class="small" id="cnt"></span></div>
 <section>
 <div class="q" id="qbox"></div>
 <div class="exnav"><button type="button" class="wbtn sub" id="prev">← Prev</button><button type="button" class="wbtn sub" id="flag">⚑ Flag</button><button type="button" class="wbtn" id="next">Next →</button></div>
@@ -71,10 +79,12 @@
 </section>
 </div>
 
-<nav class="pn">%%NAVP%%<a href="index.html">目次へ →</a></nav>
+</main>
+<nav class="pn" aria-label="前後のページ">%%NAVP%%<a href="index.html" class="toidx">目次へ</a></nav>
 <footer>Learn OpenUSD 日本語テキストブック｜原典：NVIDIA Learn OpenUSD（Apache License 2.0）を日本語で再構成</footer>
 </div>
 <script>
+%%THEMEJS%%
 (()=>{
 const D=%%DATA%%;const Q=D.q,N=Q.length,KEY='lousd-ja-exam';
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

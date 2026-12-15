@@ -150,7 +150,7 @@ print(list(pi.GetProtoIndicesAttr().Get()))
         dict(kind="raw", title="🫥 刈り取る？ 隠す？", desc="点をタップして状態を切り替え、時刻スライダーを動かしてください。inactiveIds は常に消え、invisibleIds は時刻ごとに変えられます。",
              html="""<div class="chips" id="ivMode"><button type="button" data-m="in" aria-pressed="true">inactiveIds に追加</button><button type="button" data-m="inv">invisibleIds（この時刻だけ）</button></div>
 <svg viewBox="0 0 320 70" id="ivSvg" style="width:100%;max-width:340px"></svg>
-<label style="display:block;font-size:13px">time = <b id="ivT">1</b> <input type="range" min="1" max="3" value="1" id="ivR" style="width:60%"></label><div class="log" id="ivLog"></div>""",
+<label style="display:block;font-size:14px">time = <b id="ivT">1</b> <input type="range" min="1" max="3" value="1" id="ivR" style="width:60%"></label><div class="log" id="ivLog"></div>""",
              js="""{let mode='in',t=1;const N=8,ina=new Set(),inv={1:new Set(),2:new Set(),3:new Set()};const S=document.getElementById('ivSvg'),L=document.getElementById('ivLog');
 function draw(){S.innerHTML=[...Array(N)].map((_,i)=>{const a=ina.has(i),h=inv[t].has(i);return `<g data-i="${i}" style="cursor:pointer"><rect x="${6+i*39}" y="10" width="32" height="32" rx="6" fill="${a?'none':h?'#dee2e6':'#e8590c'}" stroke="${a?'#adb5bd':'#e8590c'}" stroke-dasharray="${a?'4 3':''}"/><text x="${22+i*39}" y="60" text-anchor="middle" font-size="11" fill="currentColor">${i}</text></g>`}).join('');
 L.innerHTML='inactiveIds = ['+[...ina].sort((a,b)=>a-b).join(', ')+']（メタデータ・時間なし）<br>invisibleIds.timeSamples = {'+[1,2,3].map(k=>k+': ['+[...inv[k]].sort((a,b)=>a-b).join(', ')+']').join(', ')+'}';}
