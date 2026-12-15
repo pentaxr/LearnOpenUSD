@@ -44,7 +44,7 @@
 <h2><span class="no">1</span>受け方</h2>
 <ul class="check">
 <li>本番と同じく<b>問題文と選択肢は英語</b>。4択から1つ選びます</li>
-<li>制限時間 <b>%%MINS%% 分</b>。時間切れで自動採点します（途中で閉じても、この端末に回答と残り時間が保存されます）</li>
+<li>制限時間 <b>%%MINS%% 分</b>。時間切れで自動採点します（途中で閉じても回答と残り時間は保存され、「続きから」で再開できます）</li>
 <li>迷った問題は <b>Flag</b> で印をつけ、下の番号から戻れます</li>
 <li>採点後に、<b>ドメイン別の正答率</b>、全問の<b>日本語の解説</b>と<b>復習する章</b>が出ます</li>
 </ul>
@@ -85,12 +85,13 @@
 </div>
 <script>
 %%THEMEJS%%
+%%PROGJS%%
 (()=>{
 const D=%%DATA%%;const Q=D.q,N=Q.length,KEY='lousd-ja-exam';
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st=null,cur=0,tick=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&!s.done&&s.ans&&s.ans.length===N){st=s;$('#resume').classList.remove('hidden')}}catch(_){}
+const save=()=>LP.setExam(st);
+const chk=()=>{if(!$('#intro').classList.contains('hidden')){const s=LP.exam();const ok=s&&!s.done&&s.ans&&s.ans.length===N;if(ok)st=JSON.parse(JSON.stringify(s));$('#resume').classList.toggle('hidden',!ok)}};chk();LP.onSync(chk);
 const left=()=>Math.max(0,Math.round(st.end-Date.now())/1000|0);
 function start(fresh){if(fresh)st={ans:Array(N).fill(-1),flag:Array(N).fill(0),end:Date.now()+D.min*60000,done:false};
   $('#intro').classList.add('hidden');$('#result').classList.add('hidden');$('#exam').classList.remove('hidden');cur=0;draw();scrollTo(0,0);clearInterval(tick);tick=setInterval(time,1000);time();save();}
@@ -116,7 +117,7 @@ function finish(){clearInterval(tick);st.done=true;save();
   $('#weak').innerHTML=weak.length?weak.map(d=>`<p><b>${D.doms[d][0]}</b>（${by[d][0]}/${by[d][1]}）：`+Object.keys(by[d][2]).sort().map(r=>`<a href="${r}.html">${r}</a>`).join('、')+'</p>').join(''):'<p>すべてのドメインで 70% 以上でした。</p>';
   $('#grid2').innerHTML=Q.map((q,i)=>`<button type="button" class="${st.ans[i]===q.a?'ok':'ng'}" onclick="document.getElementById('rv${i}').scrollIntoView()">${i+1}</button>`).join('');
   $('#review').innerHTML=Q.map((q,i)=>`<div class="rv q" id="rv${i}"><div class="qn">Q${i+1}｜${D.doms[q.d][0]}｜復習：<a href="${q.ref}.html">${q.ref}</a></div><div class="qen">${esc(q.en)}</div>`+q.o.map((o,j)=>`<button type="button" class="opt ${j===q.a?'ok':(st.ans[i]===j?'ng':'')}" disabled>${'ABCD'[j]}. ${esc(o)}</button>`).join('')+`<div class="exp" style="display:block"><b>正解 ${'ABCD'[q.a]}</b>${st.ans[i]<0?'（未回答）':''}　${esc(q.x)}</div></div>`).join('');
-  try{const S=JSON.parse(localStorage.getItem('lousd-ja-scores')||'{}');const prev=S[D.id]?parseInt(S[D.id]):-1;if(ok>=prev)S[D.id]=ok+'/'+N;localStorage.setItem('lousd-ja-scores',JSON.stringify(S))}catch(_){}}
+  LP.setScore(D.id,ok+'/'+N);LP.setLast(D.id);}
 })();
 </script>
 </body>

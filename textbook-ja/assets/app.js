@@ -1,7 +1,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 前回の続き（目次で使う） */
-try{localStorage.setItem('lousd-ja-last',CH.id)}catch(_){}
+LP.setLast(CH.id);
 /* 章内ナビ：使わない項目を隠し、今いる項目を強調 */
 (()=>{const links=$$('nav.toc a');links.forEach(a=>{if(!document.getElementById(a.hash.slice(1)))a.remove()});
   const L=$$('nav.toc a'),secs=L.map(a=>document.getElementById(a.hash.slice(1)));let cur=null;
@@ -27,7 +27,7 @@ $('.quiz').addEventListener('click',e=>{const b=e.target.closest('.opt'),box=e.t
   const q=CH.quiz[box.dataset.i],j=+b.dataset.j;box.classList.add('done');answered++;
   $$('.opt',box)[q.a].classList.add('ok');if(j!==q.a)b.classList.add('ng');else score++;
   $('.score').textContent=score+' / '+CH.quiz.length;
-  if(answered===CH.quiz.length){try{const S=JSON.parse(localStorage.getItem('lousd-ja-scores')||'{}');const prev=S[CH.id]?parseInt(S[CH.id]):-1;if(score>=prev)S[CH.id]=score+'/'+CH.quiz.length;localStorage.setItem('lousd-ja-scores',JSON.stringify(S))}catch(_){}}
+  if(answered===CH.quiz.length)LP.setScore(CH.id,score+'/'+CH.quiz.length);
 });
 /* ---- 再利用ウィジェット ---- */
 const W={};

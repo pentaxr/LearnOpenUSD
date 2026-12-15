@@ -206,7 +206,7 @@ def render_exam(ch, prev):
     navp = f'<a href="{prev["id"]}.html">{prev["id"]} {prev["title"]}</a>' if prev else "<span></span>"
     page = EXAM
     for k, v in {"CSS": CSS, "N": str(len(qs)), "MINS": str(ch.get("minutes", 120)), "MIX": mix, "DATA": data, "NAVP": navp, "HEADJS": HEAD_JS,
-                 "APPBAR": appbar("9-1 模擬試験", "第9部 模擬試験"), "THEMEJS": THEME_JS}.items():
+                 "APPBAR": appbar("9-1 模擬試験", "第9部 模擬試験"), "THEMEJS": THEME_JS, "PROGJS": PROG_JS}.items():
         page = page.replace("%%" + k + "%%", v)
     return page
 
@@ -223,7 +223,7 @@ def render_index(chs):
     titles = {c["id"]: c["title"] for c in chs}
     return INDEX.format(css=CSS, rows="".join(rows), legend=legend, n=len(chs), head_js=HEAD_JS,
                         appbar=appbar("OpenUSD 日本語テキストブック", "NCP-OUSD ／ NCA-OUSD 対策", home=True),
-                        titles=json.dumps(titles, ensure_ascii=False), theme_js=THEME_JS, fwd=icon("fwd"))
+                        titles=json.dumps(titles, ensure_ascii=False), theme_js=THEME_JS + "\n" + PROG_JS, fwd=icon("fwd"))
 
 
 def load_chapters():
@@ -266,7 +266,8 @@ def main():
 
 
 CSS = (ROOT / "assets" / "style.css").read_text()
-JS = (ROOT / "assets" / "theme.js").read_text() + "\n" + (ROOT / "assets" / "app.js").read_text()
+PROG_JS = (ROOT / "assets" / "progress.js").read_text()
+JS = (ROOT / "assets" / "theme.js").read_text() + "\n" + PROG_JS + "\n" + (ROOT / "assets" / "app.js").read_text()
 
 THEME_JS = (ROOT / "assets" / "theme.js").read_text()
 
@@ -346,7 +347,7 @@ INDEX = """<!DOCTYPE html>
 <section>
 <h2>学習の進み具合</h2>
 <div class="stats"><div class="stat"><b id="st-done">0</b><span>解いた章</span></div><div class="stat"><b id="st-rate">–</b><span>平均正答率</span></div><div class="stat"><b>{n}</b><span>全章</span></div></div>
-<p class="small muted">記録はこの端末のブラウザにだけ保存されます。各章の右端には確認問題のベストスコアが出ます。</p>
+<p class="small muted">記録は claude.ai にサインインして開くとアカウントに保存され、ほかの端末でも続きから読めます。各章の右端には確認問題のベストスコアが出ます。</p>
 <h3>試験ドメインの略称</h3><div class="legend">{legend}</div>
 </section>
 <section class="index" aria-label="章の一覧">{rows}</section>
@@ -356,12 +357,12 @@ INDEX = """<!DOCTYPE html>
 <script>{{
 const TITLES={titles};
 {theme_js}
-let S={{}};try{{S=JSON.parse(localStorage.getItem('lousd-ja-scores')||'{{}}')}}catch(e){{}}
-let n=0,ok=0,all=0;
-document.querySelectorAll('.row').forEach(r=>{{const s=S[r.dataset.id];if(s){{r.querySelector('.sc').textContent=s;r.querySelector('.sc').setAttribute('aria-label','ベストスコア '+s);const m=s.split('/');n++;ok+=+m[0];all+=+m[1];}}}});
-document.getElementById('st-done').textContent=n;if(all)document.getElementById('st-rate').textContent=Math.round(ok/all*100)+'%';
-let last=null;try{{last=localStorage.getItem('lousd-ja-last')}}catch(e){{}}
-if(last&&TITLES[last]){{const a=document.getElementById('resume');a.href=last+'.html';a.hidden=false;document.getElementById('rtt').textContent=last+' '+TITLES[last];const r=document.querySelector('.row[data-id="'+last+'"]');r&&r.classList.add('last');}}
+const render=()=>{{const S=LP.scores();let n=0,ok=0,all=0;
+document.querySelectorAll('.row').forEach(r=>{{const s=S[r.dataset.id],sc=r.querySelector('.sc');sc.textContent=s||'';if(s){{sc.setAttribute('aria-label','ベストスコア '+s);const m=s.split('/');n++;ok+=+m[0];all+=+m[1];}}else sc.removeAttribute('aria-label');r.classList.remove('last')}});
+document.getElementById('st-done').textContent=n;document.getElementById('st-rate').textContent=all?Math.round(ok/all*100)+'%':'–';
+const last=LP.last(),a=document.getElementById('resume');
+if(last&&TITLES[last]){{a.href=last+'.html';a.hidden=false;document.getElementById('rtt').textContent=last+' '+TITLES[last];const r=document.querySelector('.row[data-id="'+last+'"]');r&&r.classList.add('last');}}}};
+render();LP.onSync(render);
 }}</script>
 </body>
 </html>
