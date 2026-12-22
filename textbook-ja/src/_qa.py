@@ -331,4 +331,16 @@ stage.Load("/World/Chair")   # 必要になったら読む → Body が現れる
   "<p>建物が1万棟ある街なら、全部リファレンスだと開くたびに全部のメッシュを読みます。ペイロードにすれば空の箱だけで開き、作業する建物だけを Load できます。よくある形は、シーンがアセットの軽い入口を<b>リファレンス</b>し、入口の中で重いジオメトリを<b>ペイロード</b>にする構成です（6-5）。Unity なら、リファレンスはシーンに直接置いたプレハブ、ペイロードは Addressables のように必要なときだけ読むアセットです。</p>",
   "<p class=\"small\"><b>ひっかけ：</b>強さは R が P より強い／Unload は中身を消すだけでプリム自体は残る／<code>LoadNone</code>・<code>Load()</code>・<code>Unload()</code>・<code>IsLoaded()</code> は API 名で覚える。</p>",
  ]),
+# ---------------------------------------------------------------- 7-3 アセットの検証
+dict(ch="7-3", asked="2026-12-22",
+ q="usdchecker とは？",
+ a="USD ファイルが規則どおりに書けているかを調べる、OpenUSD 付属のコマンドラインツール（USD Toolset の1つ）。",
+ body=[
+  ("none", "使い方", '''usdchecker chair.usda      # ファイルを検証
+usdchecker chair.usdz      # USDZ パッケージも検証できる'''),
+  "<p>ルール違反があればエラーや警告を一覧で出し、問題がなければ <code>Success!</code> と出します。</p>",
+  "<ul><li><code>defaultPrim</code> が設定されているか（3-5。未設定はエラー）</li><li><code>upAxis</code> や <code>metersPerUnit</code> などのステージのメタデータ（この章の演習で直した3つのエラー）</li><li>参照しているファイルが見つかるか、USDZ の中身が規則どおりか</li></ul>",
+  "<p>ユニットテストが通っても、ほかのアプリで正しく開けるか、Hydra で正しく描画されるかまでは分かりません。usdchecker を通すのが、アセットを安全に受け渡すための一番確かな保証です。7-4 のコンバーター演習でも、最後に usdchecker のエラーを0にしています。NVIDIA の Omniverse Asset Validator は、これに GUI や自動修正を足したものです。</p>",
+  "<p class=\"small\"><b>試験：</b>Data Exchange と Debugging のドメインで「書き出した USD の準拠（compliance）を確かめるツールは？」→ usdchecker。</p>",
+ ]),
 ]
