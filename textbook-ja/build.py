@@ -194,11 +194,16 @@ def render_exam(ch, prev):
     import random
     rnd = random.Random(20261213)
     qs = []
-    for d, ref, en, ok, wrong, x in ch["exam"]:
-        opts = [ok] + list(wrong)
-        order = list(range(4))
-        rnd.shuffle(order)
-        qs.append({"d": d, "ref": ref, "en": en, "o": [opts[k] for k in order], "a": order.index(0), "x": x})
+    # 正解の位置が A〜D に均等になるよう、4問ごとに位置を1回ずつ使う
+    targets = []
+    while len(targets) < len(ch["exam"]):
+        blk = [0, 1, 2, 3]
+        rnd.shuffle(blk)
+        targets += blk
+    for (d, ref, en, ok, wrong, x), t in zip(ch["exam"], targets):
+        rest = list(wrong)
+        rnd.shuffle(rest)
+        qs.append({"d": d, "ref": ref, "en": en, "o": rest[:t] + [ok] + rest[t:], "a": t, "x": x})
     rnd.shuffle(qs)
     doms = {d[0]: [d[1], d[2], d[3]] for d in DOMAINS}
     data = json.dumps({"id": ch["id"], "q": qs, "doms": doms, "min": ch.get("minutes", 120)}, ensure_ascii=False)
