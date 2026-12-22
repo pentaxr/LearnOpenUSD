@@ -267,6 +267,21 @@ dict(ch="3-3", asked="2026-12-22",
 }'''),
   "<p class=\"small\"><b>プリムが表示されない原因の候補：</b>class に解決されている、<code>active = false</code>、over だけで def がない、<code>visibility = \"invisible\"</code>。</p>",
  ]),
+# ---------------------------------------------------------------- 3-5 デフォルトプリム
+dict(ch="3-5", asked="2026-12-22",
+ q="stage.SetDefaultPrim(prim) と assert はどう使い分ける？",
+ a="使い分けるものではなくセット。SetDefaultPrim が設定する USD の API、assert は設定できたかを確かめる Python の命令。",
+ body=[
+  ("py", "Python", '''stage.SetDefaultPrim(hello_prim)             # ① 設定する
+assert stage.GetDefaultPrim() == hello_prim  # ② 確かめる'''),
+  "<p><b>① SetDefaultPrim</b>：ルートレイヤーに <code>defaultPrim</code> メタデータを書きます。ほかのファイルがパスを省略してこのファイルをリファレンスすると、このプリムが読み込まれます。</p>",
+  ("usda", "書かれる内容", '''#usda 1.0
+(
+    defaultPrim = "hello"   # ← これが書かれる
+)'''),
+  "<p><b>② assert 条件</b>：Python 自体の命令で、USD とは関係ありません。条件が True でなければ <code>AssertionError</code> で止まります。何も書き込まないので、省いても結果は同じです。Unity の C# の <code>Debug.Assert(...)</code> と同じ役です。</p>",
+  "<p class=\"small\"><b>試験：</b>assert は出ない。出るのは <code>SetDefaultPrim</code> / <code>GetDefaultPrim</code> と、「defaultPrim のないファイルをパス省略でリファレンスすると、警告が出て何も読み込まれない」点。</p>",
+ ]),
 # ---------------------------------------------------------------- 4-1 プリムバー
 dict(ch="4-1", asked="2026-12-16",
  q="primvar とは？UsdPrimvarReader を使ったスクリプトは何をしている？",
