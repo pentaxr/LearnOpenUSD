@@ -160,8 +160,36 @@ def render_widget(i, w, cid):
     return head + '<div class="wbody"></div>' + (f'<p class="small muted">{w["note"]}</p>' if w.get("note") else "") + "</div>", f"W.{w['kind']}(document.getElementById('{wid}'),{cfg});"
 
 
+QA = []
+
+
+def load_qa():
+    spec = importlib.util.spec_from_file_location("_qa", SRC / "_qa.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.QA
+
+
+def render_qa(items):
+    """質疑応答コラム：学習者が分かりづらかったところ（原典外なので補足扱い）"""
+    if not items:
+        return ""
+    out = ['<h3 id="qa">質疑応答コラム</h3><p class="small muted">学習中の質問から、分かりづらかったところをまとめた補足です（原典にない説明を含みます）。タップで開きます。</p>']
+    for q in items:
+        body = []
+        for part in q["body"]:
+            if isinstance(part, tuple):
+                lang, label, code = part
+                body.append(code_block(lang if lang in ("py", "usda") else "out", label, code, lang if lang in ("py", "usda") else "none"))
+            else:
+                body.append(part)
+        out.append(f'<details class="box qa"><summary><span class="lbl">Q.　{q["q"]}</span><span class="qa-a">A.　{q["a"]}</span></summary><div class="qa-body">{"".join(body)}</div></details>')
+    return "".join(out)
+
+
 def render_chapter(ch, prev, nxt, all_ids):
     cid = ch["id"]
+    qa_html = render_qa([q for q in QA if q["ch"] == cid])
     exs = "".join(render_example(i, ex, cid) for i, ex in enumerate(ch.get("examples", [])))
     widgets, wjs = [], []
     for i, w in enumerate(ch.get("widgets", [])):
@@ -185,7 +213,7 @@ def render_chapter(ch, prev, nxt, all_ids):
         css=CSS, title=html.escape(f'{cid} {ch["title"]}（{ch["title_en"]}）'), search=html.escape(ch.get("search", f'OpenUSD の「{ch["title_en"]}」を日本語で学ぶスマホ向け教材ページ。図解、usda と Python の例、インタラクティブな図、用語カード、NCP-OUSD 対策の4択クイズがある。')),
         appbar=appbar(html.escape(f'{cid} {ch["title"]}'), html.escape(f'第{ch["part"]}部 {PARTS[ch["part"]]}')), cid=cid,
         crumb=f'第{ch["part"]}部　{PARTS[ch["part"]]}', h1=ch["title"], h1en=ch["title_en"], tags=tags(ch), srcs=srcs,
-        learn=learn, body=ch["body"], sec_ex=sec_ex, sec_w=sec_w, doms=doms, traps=traps, nq=nq,
+        learn=learn, body=ch["body"] + qa_html, sec_ex=sec_ex, sec_w=sec_w, doms=doms, traps=traps, nq=nq,
         summary=summary, newterms=ch.get("new_terms", "なし"), nextinfo=ch.get("next", ""), navp=navp, navn=navn, head_js=HEAD_JS,
         data=data, wjs="\n".join(wjs), js=JS, extra_js=ch.get("js", ""))
 
@@ -249,6 +277,8 @@ def main():
     ap.add_argument("--python", default=os.environ.get("USD_PYTHON", "/tmp/usdenv/bin/python"))
     ap.add_argument("--only")
     a = ap.parse_args()
+    global QA
+    QA = load_qa()
     chs = load_chapters()
     run_examples([c for c in chs if not a.only or c["id"] == a.only], a.python)
     DIST.mkdir(exist_ok=True)

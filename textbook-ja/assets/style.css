@@ -392,3 +392,15 @@ h2.part{font-size:16px;margin:0;padding:18px 4px 6px;color:var(--md-primary);dis
 button{font-size:16px}
 code{font-size:max(14px,.875em)}.en{font-size:max(14px,.875em)}
 .tree{overflow-wrap:anywhere}.tree .src-b{white-space:normal;display:inline-block}
+
+/* 質疑応答コラム */
+.box.qa{background:var(--md-secondary-container);color:var(--md-on-secondary-container);padding:0}
+.box.qa summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;display:block}
+.box.qa summary::-webkit-details-marker{display:none}
+.box.qa .lbl::before{-webkit-mask-image:var(--i-bulb);mask-image:var(--i-bulb)}
+.box.qa .qa-a{display:block;font-size:16px}
+.box.qa summary::after{content:"▾ 詳しく";display:block;margin-top:6px;font-size:14px;font-weight:700;text-decoration:underline}
+.box.qa[open] summary::after{content:"▴ 閉じる"}
+.qa-body{padding:0 14px 12px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.qa-body .code,.qa-body table{color:var(--md-on-surface)}
+.box.qa summary:focus-visible{outline:3px solid #000;box-shadow:0 0 0 6px #ffd43b}

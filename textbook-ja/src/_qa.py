@@ -1,0 +1,319 @@
+"""質疑応答コラム（Q&A Column）
+
+学習者が質疑応答で聞いた「分かりづらかったところ」を、関係する章の本文末に
+コラムとして載せる。原典にない説明なので、ページ上では「補足」と明記される。
+
+各項目: dict(ch=章ID, q=質問, a=一言の答え, body=[HTML 文字列 または (lang, 見出し, コード)])
+lang は "py" / "usda" / "out" / "none"。新しい質問はこのリストの末尾に足す。
+"""
+
+QA = [
+# ---------------------------------------------------------------- 1-6 パス
+dict(ch="1-6", asked="2026-12-14",
+ q="Sdf.Path を作って AppendChild しただけで、/World には何が定義される？パスだけ？",
+ a="パスを作っただけでは何も起きない。<code>DefinePrim</code> などを呼んだときに、その住所にプリムが作られる。",
+ body=[
+  "<p>パスは「住所」、プリムはその住所に建つ「家」です。<code>Sdf.Path</code> と <code>AppendChild</code> は文字列の計算と同じで、ステージを一切見ません。そのため、プリムがまだなくても <code>GetParentPath()</code> は答えを返します。</p>",
+  ("py", "Python", '''world = Sdf.Path("/World")              # 住所を作るだけ
+geometry = world.AppendChild("Geometry")  # /World/Geometry（まだ何もない）
+stage.DefinePrim(world)                  # ここで /World にプリムができる
+stage.DefinePrim(geometry)               # 型なしのプリム
+UsdGeom.Sphere.Define(stage, geometry.AppendChild("Sphere"))  # Sphere 型'''),
+  ("usda", "結果のレイヤー（実行確認済み）", '''def "World"                  # 型なし（DefinePrim は型を指定しない）
+{
+    def "Geometry"           # 型なし
+    {
+        def Sphere "Sphere"  # Sphere 型
+        {
+        }
+    }
+}'''),
+  "<p><code>def Xform \"World\"</code> にしたいときは <code>UsdGeom.Xform.Define(stage, world)</code> を使います。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b>「Sdf.Path を作ればプリムができる」は誤り。プリムを作るのは <code>Define</code> 系の関数です。</p>",
+ ]),
+# ---------------------------------------------------------------- 1-8 モジュール
+dict(ch="1-8", asked="2026-12-14",
+ q="Sdf ってなに？Usd とどう違うの？",
+ a="Scene Description Foundation の略。合成する前の、1枚のレイヤーの中身をそのまま読み書きする層。",
+ body=[
+  "<ul><li><code>Usd</code>（Usd.Stage, Usd.Prim）：複数のレイヤーを合成した<b>結果</b>を見る</li><li><code>Sdf</code>：合成する<b>前</b>の、1枚のレイヤーの中身を見る</li></ul>",
+  "<p>Unity にたとえると、Usd は「シーンに置かれて最終的にこう見える」側、Sdf は「元のアセットファイルの中身」側です。</p>",
+  "<table><tr><th>よく出る API</th><th>役割</th></tr><tr><td><code>Sdf.Layer</code></td><td>レイヤー（.usda ファイル）そのもの</td></tr><tr><td><code>Sdf.Path</code></td><td><code>/World/Cube.size</code> のようなパス</td></tr><tr><td><code>Sdf.PrimSpec</code> など</td><td>レイヤーの中のプリムスペック・プロパティスペック</td></tr><tr><td><code>Sdf.ValueTypeNames</code></td><td><code>Float</code> や <code>Token</code> などの型名</td></tr><tr><td><code>Sdf.ChangeBlock</code></td><td>大量の編集をまとめて速くする</td></tr></table>",
+  "<p class=\"small\"><b>ひっかけ：</b>「ある値がどのレイヤーに書かれているか」「どのレイヤーを直接編集するか」は Sdf 側の話。「最終的にどの値になるか」は Usd 側の話。</p>",
+ ]),
+# ---------------------------------------------------------------- 1-9 メタデータ
+dict(ch="1-9", asked="2026-12-14",
+ q="メタデータの「辞書型」がよく分からない",
+ a="値が Python の dict（キーと値の組の入れ物）になっているメタデータのこと。代表は customData と assetInfo。",
+ body=[
+  "<p>ふつうのメタデータは値が1つだけ（<code>kind = \"component\"</code>）。辞書型は中にキーと値の組をいくつでも持て、入れ子にもできます。</p>",
+  ("usda", "usda", '''customData = {                 # 箱（辞書）
+    string author = "yuki"     # キー author → 値
+    bool reviewed = 1          # キー reviewed → 値
+    dictionary studio = {      # 辞書の中に辞書
+        string dept = "fx"
+    }
+}'''),
+  ("py", "Python", '''prim.SetCustomDataByKey("author", "yuki")     # 1キーだけ書く
+prim.SetCustomDataByKey("studio:dept", "fx")  # : で入れ子に
+print(prim.GetCustomData())                   # dict が返る'''),
+  "<p><b>試験で大事なのは合成のされ方です。</b>ふつうのメタデータは一番強いレイヤーの値が丸ごと勝ちます。辞書型は<b>キーごと</b>に合成されます。弱いレイヤーに <code>name</code>、強いレイヤーに <code>version</code> があれば、結果は両方のキーを持ちます。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b><code>SetCustomData(dict)</code> / <code>SetAssetInfo(dict)</code> は、そのレイヤーの辞書を<b>丸ごと置き換え</b>る。1キーだけ変えるなら <code>...ByKey</code>。</p>",
+ ]),
+# ---------------------------------------------------------------- 2-1 スキーマ
+dict(ch="2-1", asked="2026-12-15",
+ q="IsA スキーマの「具象」と「抽象」のイメージが湧かない",
+ a="C# の普通のクラスと抽象クラスの関係とほぼ同じ。具象は def の型名にでき、抽象は共通部分をまとめた親クラス。",
+ body=[
+  "<ul><li><b>具象（Concrete）</b>：<code>def Sphere \"Ball\"</code> のようにそのままプリムの型になれる。例：Sphere, Cube, Mesh, Xform, Scope, Camera, DiskLight。<code>UsdGeom.Sphere.Define</code> がある</li><li><b>抽象（Abstract）</b>：それ自体は型にしない「親クラス」。例：Imageable, Xformable, Boundable, Gprim。<code>Define</code> がない（<code>UsdGeom.Gprim.Define</code> は存在しないことを確認済み）</li></ul>",
+  ("none", "継承のツリー", '''Imageable       (抽象) visibility, purpose
+ ├ Scope       (具象)
+ └ Xformable   (抽象) xformOpOrder
+    ├ Xform    (具象)
+    └ Boundable (抽象) extent
+       └ Gprim (抽象) displayColor など
+          ├ Sphere (具象) radius
+          ├ Cube   (具象) size
+          └ Mesh   (具象) points, faceVertexIndices…'''),
+  "<p>Unity なら、<code>Renderer</code>（抽象）は直接付けられず <code>MeshRenderer</code>（具象）を付ける関係に近いです。抽象スキーマは「まとめて扱う」ときに使います。<code>prim.IsA(UsdGeom.Gprim)</code> は Sphere でも Cube でも True です。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b>3-3 の「抽象プリム」は <code>class</code> 指定子のプリムのことで、IsA スキーマの抽象・具象とは別の話。</p>",
+ ]),
+dict(ch="2-1", asked="2026-12-15",
+ q="複数適用 API スキーマの「複数」とは何が複数なの？",
+ a="同じ API スキーマを1つのプリムに適用する回数。インスタンス名を変えれば何回でも付けられる。",
+ body=[
+  "<ul><li><b>単一適用</b>：1プリムに1回だけ。例：MaterialBindingAPI, LightAPI</li><li><b>複数適用</b>：名前を変えて何個でも。代表例は CollectionAPI</li></ul>",
+  ("py", "Python", '''prim = stage.DefinePrim("/World", "Xform")
+Usd.CollectionAPI.Apply(prim, "chairs")  # 1つ目
+Usd.CollectionAPI.Apply(prim, "lights")  # 2つ目'''),
+  ("usda", "usda（実行確認済み）", '''def Xform "World" (
+    # API名:インスタンス名 で並ぶ
+    prepend apiSchemas = ["CollectionAPI:chairs", "CollectionAPI:lights"]
+)'''),
+  "<p>アトリビュートも <code>collection:chairs:includes</code> と <code>collection:lights:includes</code> のように名前で分かれるので、ぶつかりません。DiskLight の <code>CollectionAPI:lightLink</code> と <code>CollectionAPI:shadowLink</code> もこれです。Unity で同じコンポーネントを1つの GameObject に2つ付けるイメージです。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b>複数適用の <code>Apply</code> にはインスタンス名が必須。</p>",
+ ]),
+dict(ch="2-1", asked="2026-12-15",
+ q="DiskLight の GetSchemaAttributeNames() に intensity が入っていないのはなぜ？",
+ a="この関数は IsA スキーマ（型）の系統が定義する名前だけを返す。intensity は適用 API スキーマの LightAPI 由来なので入らない。",
+ body=[
+  ("out", "実行結果（実行確認済み）", '''disk.GetSchemaAttributeNames()
+→ ['visibility', 'purpose', 'xformOpOrder', 'extent', 'inputs:radius']'''),
+  "<p>visibility と purpose は Imageable、xformOpOrder は Xformable、extent は Boundable、inputs:radius は DiskLight 自身から来ています。DiskLight の型には LightAPI が最初から組み込みで適用されていて、<code>disk.GetIntensityAttr()</code> はそこへ届くための便利な関数です。</p>",
+  ("py", "全部のアトリビュートを見たいとき", '''prim = disk.GetPrim()
+prim.GetAppliedSchemas()             # ['LightAPI', 'CollectionAPI:lightLink', ...]
+[a.GetName() for a in prim.GetAttributes()]   # inputs:intensity なども入る'''),
+  "<p class=\"small\"><b>ひっかけ：</b>「GetSchemaAttributeNames は適用 API スキーマの属性も返す」は誤り。API 側は <code>UsdLux.LightAPI.GetSchemaAttributeNames()</code> で見る。</p>",
+ ]),
+# ---------------------------------------------------------------- 2-2 Scope
+dict(ch="2-2", asked="2026-12-15",
+ q="Scope は IsA スキーマの具象クラス？",
+ a="はい、具象です。ただし Imageable を直接継承し、Xformable を継承していないので、トランスフォームを持てない。",
+ body=[
+  "<p><code>def Scope \"Looks\"</code> と書け、<code>UsdGeom.Scope.Define</code> もあります（<code>Usd.SchemaRegistry.IsConcrete</code> が True になることを確認済み）。持つ属性は visibility と purpose だけで、xformOpOrder はありません。</p>",
+  "<ul><li>Scope：動かせない、ただの整理用フォルダ（<code>/World/Looks</code> や <code>/World/Lights</code>）</li><li>Xform：トランスフォームを持てるグループ</li></ul>",
+  "<p class=\"small\"><b>ひっかけ：</b>「Scope にトランスフォームを設定して子をまとめて動かす」は誤り。動かしたいグループは Xform にする。</p>",
+ ]),
+# ---------------------------------------------------------------- 2-3 Xform
+dict(ch="2-3", asked="2026-12-15",
+ q="Xform を「変換」と訳すのはどう？移動・回転・スケールの総称だよね？",
+ a="その理解で合っている。Xform は transform の略で、移動・回転・スケールをまとめた呼び名。",
+ body=[
+  "<p>USD ではほかに <code>orient</code>（クォータニオン回転）や <code>transform</code>（4x4 行列そのもの）も xformOp として使えます。「変換」は数学の座標変換の意味なので誤りではありませんが、CG の現場や Unity では「トランスフォーム」のほうが通じやすいです。試験は英語なので、<code>xformOp</code>・<code>xformOpOrder</code>・<code>transform</code> を英語のまま覚えましょう。</p>",
+ ]),
+# ---------------------------------------------------------------- 2-5 ライト
+dict(ch="2-5", asked="2026-12-15",
+ q="MeshLightAPI を付けるとメッシュが光る？光源として設定される？光るだけならシェーダーでいいのでは？",
+ a="光源として設定される。そのメッシュ全体がエリアライトとして周りを照らし、影を落とす。",
+ body=[
+  "<ul><li><b>発光シェーダー（emissive）</b>：面が明るく見えるだけで、レンダラーにとっては光源ではない。パストレーサーでは間接光で少し照らすがノイズが出やすく、ラスタライザではまったく照らさない</li><li><b>MeshLightAPI</b>：光源として登録されるので、直接光としてきれいに計算される。強さや色は <code>inputs:intensity</code>・<code>inputs:color</code>、ライトリンクの対象にもなる</li></ul>",
+  "<p>「見た目が光っていればよい」ならシェーダー、「その形で部屋を照らしたい」なら MeshLightAPI。実際は両方を付けて見た目と照明をそろえることが多いです（一般的なレンダラーの挙動）。</p>",
+ ]),
+dict(ch="2-5", asked="2026-12-15",
+ q="ライトの IES プロファイルはどうやって設定する？",
+ a="UsdLux.ShapingAPI をライトに適用し、inputs:shaping:ies:file に IES ファイルのパスを入れる。",
+ body=[
+  ("py", "Python", '''light = UsdLux.SphereLight.Define(stage, "/Spot")
+shaping = UsdLux.ShapingAPI.Apply(light.GetPrim())
+shaping.CreateShapingIesFileAttr(Sdf.AssetPath("./lights/downlight.ies"))  # IESファイル
+shaping.CreateShapingIesAngleScaleAttr(0.0)  # 配光の広がりの拡大縮小
+shaping.CreateShapingIesNormalizeAttr(True)  # 明るさは変えず形だけ使う'''),
+  ("usda", "usda", '''def SphereLight "Spot" (
+    prepend apiSchemas = ["ShapingAPI"]   # 配光 API を適用
+)
+{
+    asset inputs:shaping:ies:file = @./lights/downlight.ies@  # IESファイル
+    bool inputs:shaping:ies:normalize = 1                     # 形だけ使う
+}'''),
+  "<p>同じ ShapingAPI で、スポットライトの円錐（<code>inputs:shaping:cone:angle</code>・<code>cone:softness</code>）や中心への集中（<code>inputs:shaping:focus</code>）も設定できます。対応するかはレンダラーによります。</p>",
+ ]),
+dict(ch="2-5", asked="2026-12-15",
+ q="平行光とエリアライトが区別されるのは、無限遠かどうか、という理解？",
+ a="ほぼ合っている。「無限遠にあるか、空間内の位置と大きさを持つか」で区別すると正確。",
+ body=[
+  "<ul><li><b>DistantLight</b>：無限に遠い光源。光線はすべて平行で距離による減衰がなく、効くのは向き（回転）だけ。太陽に使い、<code>inputs:angle</code> で見かけの大きさ（影のぼけ）を決める</li><li><b>エリアライト</b>（Rect / Disk / Sphere / Cylinder）：位置と面積を持ち、距離の2乗で弱まる。近いほど影が柔らかい</li></ul>",
+  "<p>試験向けには分類も押さえておきます。位置と範囲を持つライトは <b>BoundableLightBase</b>、無限遠扱いの DistantLight と DomeLight は <b>NonboundableLightBase</b> です。</p>",
+ ]),
+# ---------------------------------------------------------------- 2-6 マテリアル
+dict(ch="2-6", asked="2026-12-16",
+ q="info:id、inputs:、outputs: の説明が何を言っているのか分からない",
+ a="関数の「呼び出し」をデータで書いていると考える。info:id が使う関数、inputs: が引数、outputs: が戻り値。",
+ body=[
+  "<p>Shader プリム自体は中身のコードを持たない「空のノード」です。<code>info:id</code> に名前を入れて「レンダラーが知っている UsdPreviewSurface を使って」と指定します。Unity の Shader Graph なら「Sample Texture 2D ノード」のようなノード名にあたります。</p>",
+  ("usda", "usda（実行確認済み）", '''def Material "Red"
+{
+    # マテリアルの表面＝シェーダーの出力につなぐ
+    token outputs:surface.connect = </Looks/Red/Surface.outputs:surface>
+
+    def Shader "Surface"
+    {
+        uniform token info:id = "UsdPreviewSurface"  # 使う関数（実装）
+        color3f inputs:diffuseColor = (1, 0, 0)     # 引数：ベースカラー
+        float inputs:roughness = 0.4                # 引数：ラフネス
+        token outputs:surface                       # 戻り値：表面の結果
+    }
+}'''),
+  "<p><b>UsdPreviewSurface</b> は Pixar が仕様を公開している小さな PBR シェーダーで、どのアプリも同じ仕様で実装するので見た目がほぼそろいます。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b><code>inputs:</code> / <code>outputs:</code> は単なる名前の付け方ではなく、<code>.connect</code> でつないでノードグラフを作るための名前空間。<code>info:id</code> は <code>uniform</code>（時間で変えられない）。</p>",
+ ]),
+dict(ch="2-6", asked="2026-12-16",
+ q="info:id には他にどんな値が入り得る？",
+ a="そのノードが何のノードかを示す名前が入る。USD 標準のものと、レンダラーや規格ごとのものがある。",
+ body=[
+  "<ul><li><b>USD 標準</b>：<code>UsdPreviewSurface</code>（PBR 表面）、<code>UsdUVTexture</code>（画像テクスチャ）、<code>UsdPrimvarReader_float2</code> など（ほかに _float / _float3 / _int / _string など）、<code>UsdTransform2d</code>（UV の移動・回転・拡大）</li><li><b>規格・レンダラーごと</b>：MaterialX の <code>ND_standard_surface_surfaceshader</code>、RenderMan の <code>PxrSurface</code> など</li></ul>",
+  "<p>典型的な組み合わせは、<code>UsdPrimvarReader_float2</code> で UV を読み、<code>UsdUVTexture</code> で画像を引き、その色を <code>UsdPreviewSurface</code> の <code>diffuseColor</code> につなぐ3ノード構成です。どれも同じ Shader プリムで、info:id だけが違います。レンダラーは id を <b>Sdr（Shader Definition Registry）</b>で引いて入力・出力を調べます。</p>",
+ ]),
+dict(ch="2-6", asked="2026-12-16",
+ q="CreateIdAttr の「Id」は何？この2行を文章にすると？",
+ a="作る属性 info:id の API 名が id なので CreateIdAttr。2行で「UsdPreviewSurface として動くシェーダーノードを1つ作る」。",
+ body=[
+  ("py", "Python", '''surf = UsdShade.Shader.Define(stage, "/World/Looks/PrimvarColor/PreviewSurface")
+surf.CreateIdAttr("UsdPreviewSurface")'''),
+  "<p>1行目は「そのパスに型が Shader のプリムを定義し、扱うオブジェクトを surf に入れる」。2行目は「そのシェーダーに info:id 属性を作り、値を UsdPreviewSurface にする」です。</p>",
+  "<p>スキーマクラスには、属性ごとに <code>Create&lt;属性名&gt;Attr()</code> と <code>Get&lt;属性名&gt;Attr()</code> が自動で作られます。<code>radius</code> → <code>GetRadiusAttr</code>、<code>inputs:intensity</code> → <code>CreateIntensityAttr</code> のように、名前を見ればどの属性か分かります。</p>",
+ ]),
+# ---------------------------------------------------------------- 3-1 レイヤー
+dict(ch="3-1", asked="2026-12-17",
+ q="Light のレイヤーが一番強く、Box が弱かったのは LIVRPS と関係ある？",
+ a="関係はあるが別の段階の話。これはサブレイヤーの並び順で決まる強さで、LIVRPS の L（Local）の中での順番。",
+ body=[
+  "<p><code>subLayers</code> のリストは<b>前に書いたものほど強い</b>ので、Light が勝ちました。この積み重ね全体が LIVRPS の L にあたります。まずレイヤースタックの中で上下が決まり、そのあとで references などのアークで来た意見と LIVRPS で比べます。</p>",
+  "<p class=\"small\"><b>試験：</b>「サブレイヤーの順番による強さ」と「アークの種類による強さ（LIVRPS）」を区別できるかがよく狙われる。</p>",
+ ]),
+# ---------------------------------------------------------------- 3-2 強さの順序
+dict(ch="3-2", asked="2026-12-17",
+ q="composition arc の「arc」ってなに？",
+ a="グラフ理論の「矢印つきの辺」。あるプリムから別のレイヤーやプリムへ「ここの中身も取り込んで」と伸ばす矢印のこと。",
+ body=[
+  "<p><code>references = @chair.usd@&lt;/Chair&gt;</code> と書くと、今のプリムから chair.usd の /Chair へ1本の矢印が張られます。USD はこの矢印をたどって1つのシーンを組み立てます。組み立て結果を Prim Index（グラフ）と呼び、その辺なので arc です。Local は厳密には矢印ではなく「その場の意見」です。Unity なら、Prefab の参照や Nested Prefab の「つながり」1本1本にあたります。</p>",
+ ]),
+dict(ch="3-2", asked="2026-12-20",
+ q="LIVERPS で、それぞれどんなデータにどんな編集をして、どう衝突しているのかイメージが湧かない",
+ a="どのアークも「別の場所に書いた意見を、このプリムに持ってくる道」。同じ属性に複数の道から値が届いたら、LIVERPS の前にある道が勝つ。",
+ body=[
+  "<p>1脚の椅子 <code>/World/Chair</code> の <code>displayColor</code> を、6つの道から同時に指定した例です。</p>",
+  "<table><tr><th>アーク</th><th>どこから何を持ってくるか</th><th>色</th></tr><tr><td>L ローカル</td><td>ショットのファイルに直接書いた値（サブレイヤー含む）</td><td>赤</td></tr><tr><td>I inherits</td><td>同じステージの <code>class \"_class_Chair\"</code>。全部の椅子を一括で変える用</td><td>オレンジ</td></tr><tr><td>V バリアント</td><td>選ばれた <code>paint = \"green\"</code> の中の値</td><td>緑</td></tr><tr><td>R リファレンス</td><td>別ファイル chair.usda（アセット本体）</td><td>グレー</td></tr><tr><td>P ペイロード</td><td>別ファイル chair_geo.usda（後から読める重いデータ）</td><td>白</td></tr><tr><td>S specializes</td><td><code>class \"_base_Wood\"</code>。何もなければこの色、というデフォルト</td><td>茶</td></tr></table>",
+  ("out", "attr.GetPropertyStack() の結果（実行確認済み）", '''shot.usda       /World/Chair               (1,0,0)    赤  L
+shot.usda       /_class_Chair              (1,0.5,0)  橙  I
+shot.usda       /World/Chair{paint=green}  (0,1,0)    緑  V
+chair.usda      /Chair                     (0.5,…)    灰  R
+chair_geo.usda  /Chair                     (1,1,1)    白  P
+shot.usda       /_base_Wood                (0.4,0.2,0) 茶 S
+→ 最終的な色 = 赤'''),
+  "<p>赤の行を消せば橙が勝ち、橙も消せば緑が勝ちます。負けた値は消えずに下に隠れているだけです。</p>",
+  "<ul><li><b>L が最強</b>：今このファイルで作業している人の意見が一番偉い</li><li><b>I</b>：「全部の椅子をまとめて変えたい」はアセットより強くないと意味がない</li><li><b>V</b>：アセットの中の選択肢。外からの指示（L, I）が優先</li><li><b>R / P</b>：アセット本体。使う側に上書きされる前提</li><li><b>S が最弱</b>：ほかに何もなければこれ、というデフォルト</li></ul>",
+  "<p><b>E リロケート</b>だけは値を持ってくる道ではなく、参照してきた子プリムの場所を移す・名前を変えるアークです（5-10）。Unity なら R がプレハブ本体、L がシーン上の Override、V がプレハブバリアントの選択にあたります。</p>",
+ ]),
+# ---------------------------------------------------------------- 3-3 指定子
+dict(ch="3-3", asked="2026-12-22",
+ q="そもそも「強い」「弱い」とは？",
+ a="意見がぶつかったときに優先される側が「強い」、負ける側が「弱い」。値の大きさとは関係ない優先順位のこと。",
+ body=[
+  "<p>Photoshop のレイヤーと同じで、上にあるほど強く、上の色が見えます。下の色は消えたのではなく隠れているだけで、上を外せばまた見えます。</p>",
+  ("none", "強さを決めるもの①：レイヤースタックの中の順番", '''session レイヤー        ← 一番強い
+ルートレイヤー（今開いたファイル）
+  subLayers = [
+    @shot_fx.usda@,      ← リストの前ほど強い
+    @shot_anim.usda@,
+    @shot_base.usda@     ← 弱い
+  ]'''),
+  "<p>②どのアークで来たか（LIVERPS、3-2）。リファレンス先に書いた値は、ローカルのどのレイヤーの値よりも弱くなります。この仕組みで、アセット担当が作った椅子（弱い側）をショット担当がファイルを書き換えずに上書き（強い側）できます。これが非破壊編集です。</p>",
+ ]),
+dict(ch="3-3", asked="2026-12-22",
+ q="指定子の、強いレイヤーと弱いレイヤーの話がよく分からない",
+ a="指定子は値と少し違うルールで決まる。over は「意見なし」扱いで、def か class を書いたレイヤーのうち一番強いものが勝つ。",
+ body=[
+  ("none", "弱い層と強い層に書いた結果（実行確認済み）", '''弱い層   強い層   → 結果    走査される？
+def     over    → def     ○
+over    def     → def     ○
+class   over    → class   ×（抽象）
+def     class   → class   ×（抽象）
+class   def     → def     ○
+over    over    → over    ×（未定義）'''),
+  "<ul><li>上の2行：over はどちらの層にあっても def に負ける</li><li>4〜5行目：def と class どうしなら、普通に強い層が勝つ</li><li>最後：どこにも def / class がなければ over のまま。<code>IsDefined() = False</code> なので走査やレンダリングでは無視される</li></ul>",
+  "<p><b>値は別</b>で、属性ごとに普通の強弱で決まります。弱い層 <code>over \"Box\" { size = 10, note = \"weak\" }</code>、強い層 <code>def Cube \"Box\" { size = 2 }</code> なら、結果は def Cube で size = 2（強い側）、note = \"weak\"（弱い側にしかない）です。逆に強い層が over で size = 10 なら size は 10。勝つ理由は「def だから」ではなく「強い層だから」です。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b>「強い層の over が def を打ち消して未定義になる」は誤り。「over だけのプリムはステージに存在しない」も誤りで、<code>GetPrimAtPath</code> では取れる（定義されていないので走査されないだけ）。</p>",
+ ]),
+dict(ch="3-3", asked="2026-12-22",
+ q="弱い層が def、強い層が class だと class になるのはどういうこと？どんなときに使う？",
+ a="def と class がぶつかったら強い層が勝つだけ。その結果、実体だった Box が設計図（抽象プリム）になり、画面から消える。",
+ body=[
+  "<p>わざとこう書くことはほとんどなく（補足）、試験ではトラブルの原因を見抜く問題として出やすいです。</p>",
+  "<ul><li>「ある椅子だけ表示されない」→ どこかの強い層に同じパスの <code>class</code> が書かれていた</li><li>逆に <code>class \"_class_Chair\"</code> のつもりが、強い層で <code>def</code> と書かれて設計図が描画されてしまう</li></ul>",
+  ("usda", "プリムを消したいときの正しいやり方", '''over "Box" (
+    active = false     # 非アクティブ＝子も含めて走査から外れる
+)
+{
+}'''),
+  "<p class=\"small\"><b>プリムが表示されない原因の候補：</b>class に解決されている、<code>active = false</code>、over だけで def がない、<code>visibility = \"invisible\"</code>。</p>",
+ ]),
+# ---------------------------------------------------------------- 4-1 プリムバー
+dict(ch="4-1", asked="2026-12-16",
+ q="primvar とは？UsdPrimvarReader を使ったスクリプトは何をしている？",
+ a="primvar はジオメトリの面や頂点に値を貼り付けるための、補間を持つ特別な属性。スクリプトは「マテリアルは1つでも、色はジオメトリ側の primvar で変えられる」例。",
+ body=[
+  "<p>名前は <code>primvars:</code> で始まり（<code>primvars:displayColor</code>、UV の <code>primvars:st</code>）、interpolation が constant（全体で1つ）・uniform（面ごと）・vertex / varying（頂点ごと）・faceVarying（面の角ごと）のどれかです。親の constant な primvar は子に継承されます。</p>",
+  "<ol><li>Material と、その中に UsdPreviewSurface を作る</li><li><code>UsdPrimvarReader_float3</code> を作り、<code>varname</code> に <code>displayColor</code>（<code>primvars:</code> は付けない）、見つからないときの <code>fallback</code> に白を入れる</li><li>reader の <code>result</code> → PreviewSurface の <code>diffuseColor</code>、PreviewSurface の <code>surface</code> → Material の出力、とつなぐ</li><li>Box_0 に赤、Box_1 に緑の displayColor を付け、Box_2 には付けない。3つとも同じマテリアルをバインド</li><li><code>FindPrimvarWithInheritance</code> で、レンダラーが使う色を手で再現して表示</li></ol>",
+  ("out", "出力", '''Box_0 -> (0.8, 0.1, 0.1)   赤
+Box_1 -> (0.1, 0.6, 0.2)   緑
+Box_2 -> (1, 1, 1)         fallback の白'''),
+  "<p class=\"small\"><b>ひっかけ：</b>varname に <code>primvars:</code> を付けない／primvar が無ければ fallback／constant primvar は子に継承。</p>",
+ ]),
+dict(ch="4-1", asked="2026-12-16",
+ q="Unity や UE でマテリアルインスタンスを作ってオブジェクトごとに diffuse を変えるのと同じイメージ？",
+ a="やりたいことは同じ。ただ仕組みが近いのは、Unity の MaterialPropertyBlock や UE の Custom Primitive Data。",
+ body=[
+  "<p>primvar も「値はジオメトリ側が持ち、マテリアルはそれを読むだけ」です。マテリアルは1つのままなので、バッチやインスタンシングも崩れません。さらに頂点や面ごとにも値を持てます。</p>",
+  "<p>UE のマテリアルインスタンスのように「派生マテリアルで一部の入力だけ変える」方法は、USD ではベースの Material を <b>specializes</b>（または inherits）して <code>inputs:diffuseColor</code> を上書きするか、Material の <code>inputs:</code> を外に出して参照先で上書きします。目安は、見た目のバリエーションをアセットとして管理するなら派生 Material、個体ごとの細かい違いなら primvar です（Unity / UE との対応は一般論）。</p>",
+ ]),
+# ---------------------------------------------------------------- 4-6 assetInfo
+dict(ch="4-6", asked="2026-12-14",
+ q="assetInfo にはどんなメタデータを入れられる？",
+ a="どんなキーでも入れられるが、USD が意味を決めている決まったキーは4つ。",
+ body=[
+  "<table><tr><th>キー</th><th>型</th><th>意味</th></tr><tr><td><code>identifier</code></td><td>asset</td><td>アセットの出どころのパス</td></tr><tr><td><code>name</code></td><td>string</td><td>アセット管理での名前</td></tr><tr><td><code>version</code></td><td>string</td><td>公開されたリビジョン（v003 など）</td></tr><tr><td><code>payloadAssetDependencies</code></td><td>asset[]</td><td>ペイロードが依存するアセットの一覧</td></tr></table>",
+  ("py", "Python", '''model = Usd.ModelAPI(prim)
+model.SetAssetIdentifier(Sdf.AssetPath("chair.usd"))
+model.SetAssetName("chair_a")
+model.SetAssetVersion("v003")
+prim.SetAssetInfoByKey("department", "set_dress")   # 独自キー'''),
+  "<p>assetInfo は<b>記述的</b>で機能はありません。<code>identifier</code> を書いても USD がそのファイルを読むわけではありません。<code>payloadAssetDependencies</code> を外側のプリムに持たせると、ペイロードを読まずに依存関係が分かります。プリムだけでなくプロパティにも付けられます。</p>",
+ ]),
+# ---------------------------------------------------------------- 5-4 ペイロード
+dict(ch="5-4", asked="2026-12-20",
+ q="reference と payload の違いがよく分からない",
+ a="書き方も合成の仕組みもほぼ同じ。違いは、読み込むかどうかを後から選べるかだけ。",
+ body=[
+  "<ul><li><b>リファレンス</b>：ステージを開いたら必ず読み込まれる</li><li><b>ペイロード</b>：Load / Unload を切り替えられる。読まない間、中身はステージに存在しない</li></ul>",
+  ("py", "Python（実行確認済み）", '''Usd.Stage.Open("shot.usda", Usd.Stage.LoadAll)
+#  → /World/Chair と /World/Chair/Body がある
+
+stage = Usd.Stage.Open("shot.usda", Usd.Stage.LoadNone)
+#  → /World/Chair はあるが Body はない（IsLoaded() = False）
+#  → 色はリファレンスとローカルから来るので、ちゃんと赤
+
+stage.Load("/World/Chair")   # 必要になったら読む → Body が現れる'''),
+  "<p>建物が1万棟ある街なら、全部リファレンスだと開くたびに全部のメッシュを読みます。ペイロードにすれば空の箱だけで開き、作業する建物だけを Load できます。よくある形は、シーンがアセットの軽い入口を<b>リファレンス</b>し、入口の中で重いジオメトリを<b>ペイロード</b>にする構成です（6-5）。Unity なら、リファレンスはシーンに直接置いたプレハブ、ペイロードは Addressables のように必要なときだけ読むアセットです。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b>強さは R が P より強い／Unload は中身を消すだけでプリム自体は残る／<code>LoadNone</code>・<code>Load()</code>・<code>Unload()</code>・<code>IsLoaded()</code> は API 名で覚える。</p>",
+ ]),
+]
