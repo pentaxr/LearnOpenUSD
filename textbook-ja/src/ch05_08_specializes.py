@@ -1,6 +1,17 @@
 """5-8 specializes（Specializes）＋演習"""
 
 BODY = r"""
+<h3>何に困っていたのか</h3>
+<p>マテリアルのライブラリで、「Plastic」をもとに「RoughPlastic（つやを抑えたもの）」を作るとします。inherits でつなぐと、Plastic に書いた値は強い道として RoughPlastic の値まで上書きしてしまい、「RoughPlastic だけはつやを低く」が守れません。欲しいのは、<b>RoughPlastic が自分で決めた値はそのまま、決めていない値だけを Plastic からもらう</b>関係です（例は原典の Plastic / RoughPlastic）。</p>
+<h3>全体の流れ</h3>
+<ol>
+<li>RoughPlastic に <code>specializes = &lt;/Plastic&gt;</code> を書き、自分の glossiness だけを低く書く</li>
+<li>合成のとき、Plastic の値は<b>一番弱い道（S）</b>として届く。RoughPlastic 自身の glossiness はどの道よりも強いので勝つ</li>
+<li>RoughPlastic が書いていない色などは、ほかに意見がないので Plastic の値が使われる。後で Plastic の色を変えれば、RoughPlastic にも届く</li>
+</ol>
+<h3>なぜ specializes は一番弱いのか</h3>
+<p>specializes の役目は「ほかに何もなければこの値」というデフォルトを足すことです。デフォルトは、アセット本体を含むどの意見にも負けなければ意味をなしません。だから LIVERPS の最後に置かれています（理由づけは本書の補足）。</p>
+
 <h3>specializes アークとは</h3>
 <p>specializes（特殊化）アークは inherits に似ていますが、スペック（プリムスペックやプロパティスペック）を<b>フォールバック値（fallback）として</b>、レイヤースタックをまたいでブロードキャストします。LIVERPS の最後の <b>S</b>＝<b class="k">最も弱いアーク</b>です。</p>
 <p>specializes のソースプリムのスペックは、<b>そのスペックについてほかに書かれたオピニオンがない場合に限り</b>、すべての specializes 先のプリムに適用されます。</p>
