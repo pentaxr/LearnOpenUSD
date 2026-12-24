@@ -301,6 +301,30 @@ dict(ch="4-1", asked="2026-12-16",
   "<p>primvar も「値はジオメトリ側が持ち、マテリアルはそれを読むだけ」です。マテリアルは1つのままなので、バッチやインスタンシングも崩れません。さらに頂点や面ごとにも値を持てます。</p>",
   "<p>UE のマテリアルインスタンスのように「派生マテリアルで一部の入力だけ変える」方法は、USD ではベースの Material を <b>specializes</b>（または inherits）して <code>inputs:diffuseColor</code> を上書きするか、Material の <code>inputs:</code> を外に出して参照先で上書きします。目安は、見た目のバリエーションをアセットとして管理するなら派生 Material、個体ごとの細かい違いなら primvar です（Unity / UE との対応は一般論）。</p>",
  ]),
+# ---------------------------------------------------------------- 4-2 値の解決
+dict(ch="4-2", asked="2026-12-24",
+ q="値の解決の章が何を言っているのか分からない。「値」とは何？（Blender や Unity で例えると？）",
+ a="「値」は、ある時刻にアトリビュートを読んだときに返ってくる最終的な数値や色のこと。値の解決は、あちこちに書かれた候補から、その1つを決める作業。",
+ body=[
+  "<p>Unity なら、Inspector に表示される Transform の Position や Material の色の数字が「値」です。Blender なら、プロパティパネルに出ている Location や Radius の数字です。USD では <code>size</code> や <code>displayColor</code> などのアトリビュートが持つ数字が値で、<code>attr.Get()</code> で読みます。</p>",
+  "<p>ややこしいのは、USD ではその数字が<b>1か所に1つだけ書かれているとは限らない</b>ことです。同じ <code>size</code> に、次のような候補が同時に存在できます。</p>",
+  "<table><tr><th>候補</th><th>Blender / Unity でいうと（補足のたとえ）</th></tr><tr><td>時間サンプル（Time Samples）</td><td>キーフレーム（Blender のキー、Unity の Animation Clip のキー）</td></tr><tr><td>スプライン（Spline）</td><td>F-Curve や AnimationCurve の曲線そのもの</td></tr><tr><td>default 値</td><td>アニメーションのない、ふつうに入力した数字</td></tr><tr><td>バリュークリップ（Value Clips）</td><td>外部のキャッシュファイルから読むアニメ（Alembic キャッシュのようなもの）</td></tr><tr><td>スキーマのフォールバック値</td><td>何も設定していないときの初期値（Cube を追加した直後のサイズ）</td></tr></table>",
+  "<p>さらに、これらは複数のレイヤーやリファレンス先にも書かれています。Blender で「キーフレームがあれば手入力した数字は無視され、キーの間は補間された数字が表示される」のと同じ判断を、USD は読むたびに行います。これが値の解決です。</p>",
+  "<ol><li><b>合成</b>（3-2 の LIVERPS など）が、どのレイヤー・どのアークの意見が強いかの順番を作る</li><li><b>値の解決</b>が、その順番と「時間サンプル → スプライン → default → クリップ → フォールバック」の決まりで、聞かれた時刻の数字を1つ決める</li></ol>",
+  ("py", "Python（実行確認済み）", '''cube = UsdGeom.Cube.Define(stage, "/Box")
+attr = cube.GetSizeAttr()
+attr.Get()        # 2.0 ← 何も書いていないのでスキーマのフォールバック値
+attr.Set(3.0)     # default 値（手入力した数字）を書く
+attr.Set(1.0, 1)  # フレーム1のキー
+attr.Set(5.0, 24) # フレーム24のキー
+
+attr.Get()        # 3.0  ← 時刻を指定しないと default を読む（キーは読まない）
+attr.Get(1)       # 1.0  ← キーがあるのでキーの値
+attr.Get(12)      # 2.913… ← キーの間は補間
+attr.Get(-5)      # 1.0  ← 最初のキーより前は最初の値のまま'''),
+  "<p>Unity にたとえると、合成は「どのプレハブのどの Override が効いているか」を決める作業、値の解決は「その上で、今のフレームで Inspector に出る数字はいくつか」を決める作業です。合成の結果はステージを開くときに作られて保存されますが、値の解決は読むたびに計算されます。</p>",
+  "<p class=\"small\"><b>ひっかけ：</b>キーを打ったのに <code>attr.Get()</code> がキーの値を返さないのは、時刻なしの Get() が default を読むから。アニメーションの値は <code>Get(time)</code> か <code>Usd.TimeCode.EarliestTime()</code> で読む。</p>",
+ ]),
 # ---------------------------------------------------------------- 4-6 assetInfo
 dict(ch="4-6", asked="2026-12-14",
  q="assetInfo にはどんなメタデータを入れられる？",
