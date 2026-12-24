@@ -1,6 +1,9 @@
 """1-8 OpenUSD のモジュール"""
 
 BODY = r"""
+<h3>何のためにあるのか</h3>
+<p>USD のライブラリはとても大きいので、役割ごとに小さなモジュールに分かれています。どのモジュールに何があるかが分かると、コードの <code>from pxr import ...</code> を見ただけで何をしているか見当がつきます。たとえば、合成結果を見る Usd、1枚のレイヤーとパスを扱う Sdf、数学の Gf、ジオメトリの UsdGeom です。</p>
+
 <h3>4つのコアパッケージ</h3>
 <p>USD のコードリポジトリは <b>base</b>・<b>usd</b>・<b>imaging</b>・<b>usdImaging</b> の4つのコアパッケージでできています。<b class="k">USD データを書いたり読んだりするだけなら、base と usd の2つで足ります。</b></p>
 <figure class="diagram">
