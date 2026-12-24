@@ -1,6 +1,9 @@
 """4-10 モデルの種類（Model Kinds）"""
 
 BODY = r"""
+<h3>何のためにあるのか</h3>
+<p>何十万ものプリムがあるシーンで「椅子や机などのアセット単位だけを一覧したい」とき、全プリムをたどって中身から判断するのは大変です。kind は、プリムに「これはアセット1つ分（component）」「これはアセットの集まり（assembly / group）」という<b>札</b>を付けておくメタデータです。札が付いていれば、ツールはアセットの境目で探索を止め、目的のものだけを素早く拾えます。</p>
+
 <h3>モデルの種類（kind）とは</h3>
 <p>モデルの種類（Model Kinds）は、プリムが<b>モデル階層（Model Hierarchy）</b>の中でどんな役割を持つかを分類する<b class="k">プリムのメタデータ</b>です。Kind レジストリのトークンで、スキーマの型とは<b>独立</b>しています。<code>UsdGeomScope</code> や <code>UsdGeomXform</code> のような別のプリム型ではなく、ツールやパイプラインが頼れるメタデータです。</p>
 <p>kind を書いておくと、<code>IsModel</code>・<code>IsGroup</code>・<code>IsComponent</code>・<code>IsSubComponent</code> などでモデルだけを対象にでき、<code>UsdPrimIsModel</code> の述語でモデルだけを走査できます。目安：<b>group と assembly はモデルを整理し、component は葉のモデル、subcomponent は内部の重要なノードの印</b>。</p>
