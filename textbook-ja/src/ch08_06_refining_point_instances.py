@@ -7,6 +7,9 @@ def _load(n):
 W, P = _load("_warehouse"), _load("_pointinst")
 
 BODY = r"""
+<h3>何をする章か</h3>
+<p>ポイントインスタンサーは配列で数を稼ぐしくみなので、「1つだけ変える」には工夫が要ります。この章では、配列に値を足して個体ごとの違いを出す方法、原本を増やす方法、1つだけ本物のアセットに置き換える方法などを、順に見ていきます。</p>
+
 <h3>① primvar によるリファインメント</h3>
 <p><b><code>vertex</code> 補間</b>の primvar を PointInstancer に書くと、<b>インスタンスごと</b>に1要素ずつ適用されます。シーングラフ インスタンシングと同じく、primvar を読むプロトタイプを使えば多様さを出せます。例：梱包材のマテリアルが <code>primvars:peanut_color</code> を読むなら、PointInstancer に配列を書いて1粒ずつ色を変えられる。</p>
 

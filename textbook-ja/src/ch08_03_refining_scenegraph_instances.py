@@ -5,6 +5,9 @@ _s = importlib.util.spec_from_file_location("_warehouse", Path(__file__).with_na
 W = importlib.util.module_from_spec(_s); _s.loader.exec_module(W)
 
 BODY = r"""
+<h3>何に困っていたのか</h3>
+<p>インスタンスは中身を共有しているので、1万個の箱のうち1個だけ色を変える、ということがそのままではできません。でも現場では「この棚の箱だけラベルを変えたい」「1つだけ壊れた箱にしたい」が必ず出てきます。この章と次の章は、<b>共有の利点をなるべく保ったまま、一部だけ変える</b>方法（リファインメント）を扱います。</p>
+
 <h3>インスタンスの編集可能性（Instance editability）</h3>
 <p>インスタンシングの性能は、<b>インスタンスを編集できない</b>ことから生まれます。疎な上書きというスーパーパワーを制限する代わりに性能を得るのです。3つのルール：</p>
 <div class="scroll-x"><table>
