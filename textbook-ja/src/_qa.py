@@ -401,6 +401,19 @@ def weak_abc(stage, weak, items=("/A", "/B", "/C")):
         #   ブロックを抜けると自動で元（root）に戻る
         for path in items:              # items の要素を1つずつ path に入れてくり返す
             members(stage).AddTarget(path)   # ターゲットを1つ足す（prepend として書かれる）'''),
+  "<p><b><code>stage, weak, strong = build_stack()</code> は何の文法？</b>　代入です。ただし左に変数が3つ並ぶ<b>アンパック代入</b>（unpacking assignment）という形です。</p><ol><li><code>build_stack()</code> の <code>return a, b, c</code> は、3つの値を1つの<b>タプル</b>（変更できないリストのようなもの）にまとめて返します。</li><li>左辺に変数をカンマで並べると、タプルの中身が<b>前から順に</b>1つずつ入ります。1番目のステージが <code>stage</code>、2番目が <code>weak</code>、3番目が <code>strong</code> です。</li></ol>",
+  ("py", "アンパック代入の動き（実行確認済み）", '''t = ("a", 2, "c")        # 3つの値をまとめたタプル
+x, y, z = t              # x="a", y=2, z="c"（前から順に入る）
+
+result = build_stack()   # 1つの変数で受けると、タプルのまま入る
+stage = result[0]        # 上の1行は、この3行と同じ意味
+weak = result[1]
+strong = result[2]
+
+a, b = (1, 2, 3)         # 数が合わないとエラー
+# ValueError: too many values to unpack (expected 2)
+stage, _, strong = build_stack()   # 使わない値は _ で受けるのが慣習'''),
+  "<p>C# の <code>var (stage, weak, strong) = BuildStack();</code>（タプルの分解）と同じ考え方です（たとえは補足）。</p>",
   ("none", "実行結果（usd-core で実行確認済み）", '''stage, weak, strong = build_stack()
 weak_abc(stage, weak)
 composed(stage)   →  ['/A', '/B', '/C']
