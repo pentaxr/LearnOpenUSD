@@ -367,6 +367,49 @@ dict(ch="4-8", asked="2026-12-27",
 強い層:  rel members = [</C>]         → 結果 [/C]（キーワードなし＝リセット）'''),
   "<p>Unity にたとえると、プレハブのリスト型フィールドを、インスタンス側で「要素を1つ足す」だけ上書きできるようなものです。リスト全体を上書きすると、プレハブ側の後からの変更が届かなくなるのと同じ問題を避けています（たとえは補足）。</p>",
  ]),
+dict(ch="4-8", asked="2026-12-27",
+ q="例のコードの Python の文法が分からない。何をしているのか噛み砕いて教えて（build_stack / members / composed / weak_abc）",
+ a="強い・弱いの2枚のサブレイヤーを持つ実験用ステージを作り、弱い層に /A, /B, /C を足して、合成後のリストを確かめるための小さな道具（関数）を4つ用意している。",
+ body=[
+  "<p><b>4つの関数の役割</b></p><table><tr><th>関数</th><th>していること</th></tr><tr><td><code>build_stack()</code></td><td>メモリ上にレイヤーを3枚作り、root のサブレイヤーに strong（強）と weak（弱）を並べたステージを返す</td></tr><tr><td><code>members(stage)</code></td><td><code>/World/Set</code> プリムの <code>members</code> リレーションシップを取り出す（なければ作る）</td></tr><tr><td><code>composed(stage)</code></td><td>合成後のターゲットを、文字列のリストにして返す</td></tr><tr><td><code>weak_abc(stage, weak)</code></td><td>書き込み先を弱い層に切り替えて、/A, /B, /C をターゲットに足す</td></tr></table>",
+  ("py", "1行ずつ（コメントが説明）", '''def build_stack():                     # def 名前(): で関数（処理のまとまり）を定義
+    """..."""                          # 三重引用符はこの関数の説明文（実行には影響しない）
+    weak = Sdf.Layer.CreateAnonymous("weak.usda")   # ファイルに保存しない一時レイヤー
+    strong = Sdf.Layer.CreateAnonymous("strong.usda")
+    root = Sdf.Layer.CreateAnonymous("root.usda")
+    root.subLayerPaths[:] = [strong.identifier, weak.identifier]
+    # ↑ [:] は「リストの中身を全部入れ替える」。リストそのものを差し替えず、
+    #   root が持っているサブレイヤー一覧の中身を書き換える（先頭が強い）
+    return Usd.Stage.Open(root), weak, strong
+    # ↑ カンマ区切りで3つまとめて返す（タプル）。受け取る側は
+    #   stage, weak, strong = build_stack() と3つの変数に分けて受け取れる
+
+def members(stage):
+    return stage.DefinePrim("/World/Set").CreateRelationship("members")
+    # ↑ メソッドを . でつないで続けて呼ぶ。「プリムを用意して → その rel を用意する」
+
+def composed(stage):
+    return [str(p) for p in members(stage).GetTargets()]
+    # ↑ リスト内包表記。「GetTargets() の各要素 p を str(p) に変えて、新しいリストにする」
+    #   for 文で書くと:  out = []
+    #                    for p in members(stage).GetTargets(): out.append(str(p))
+
+def weak_abc(stage, weak, items=("/A", "/B", "/C")):
+    # ↑ items=... は既定値つき引数。呼ぶときに省けば ("/A", "/B", "/C") が使われる
+    with Usd.EditContext(stage, weak):
+        # ↑ with のブロックの中だけ、書き込み先（編集ターゲット）を weak にする。
+        #   ブロックを抜けると自動で元（root）に戻る
+        for path in items:              # items の要素を1つずつ path に入れてくり返す
+            members(stage).AddTarget(path)   # ターゲットを1つ足す（prepend として書かれる）'''),
+  ("none", "実行結果（usd-core で実行確認済み）", '''stage, weak, strong = build_stack()
+weak_abc(stage, weak)
+composed(stage)   →  ['/A', '/B', '/C']
+
+weak レイヤーの中身:
+    prepend rel members = [</A>, </B>, </C>]'''),
+  "<p>Unity の C# にたとえると、<code>with Usd.EditContext(...)</code> は <code>using (...) { }</code> のように「ブロックの間だけ設定を変えて、終わったら戻す」書き方です（たとえは補足）。</p>",
+  "<p class=\"small\"><b>細かい注意（実行確認済み）：</b><code>members()</code> は <code>DefinePrim</code> と <code>CreateRelationship</code> を呼ぶので、with の外で呼ぶと、そのときの書き込み先（root）に <code>over \"Set\"</code> と空の rel の宣言が書かれます。値は入らないので結果は変わりませんが、「読むだけの関数でも書き込みが起きることがある」と覚えておくとデバッグで役立ちます。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
