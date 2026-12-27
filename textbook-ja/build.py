@@ -54,6 +54,17 @@ ICON = {
 }
 
 
+
+_TAG_OK = re.compile(r'<(?!/?(?:code|b|i|em|strong|br|small|span|sub|sup|a)\b[^<>]*>)')
+def safe_html(o):
+    """Escape '<' that does not start an allowed inline tag (e.g. USD paths </X>, <defaultPrim>)."""
+    if isinstance(o, str): return _TAG_OK.sub('&lt;', o)
+    if isinstance(o, list): return [safe_html(v) for v in o]
+    if isinstance(o, tuple): return tuple(safe_html(v) for v in o)
+    if isinstance(o, dict): return {k: safe_html(v) for k, v in o.items()}
+    return o
+
+
 def icon(name):
     return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{ICON[name]}"/></svg>'
 
@@ -196,16 +207,16 @@ def render_chapter(ch, prev, nxt, all_ids):
         h, j = render_widget(i, w, cid)
         widgets.append(h)
         wjs.append(j)
-    traps = "".join(f'<div class="box trap"><span class="lbl">TRAP {k+1}　{t[0]}</span>{t[1]}</div>' for k, t in enumerate(ch.get("traps", [])))
-    learn = "".join(f"<li>{x}</li>" for x in ch["learn"])
-    summary = "".join(f"<li>{x}</li>" for x in ch["summary"])
+    traps = "".join(f'<div class="box trap"><span class="lbl">TRAP {k+1}　{t[0]}</span>{t[1]}</div>' for k, t in enumerate(safe_html(ch.get("traps", []))))
+    learn = "".join(f"<li>{x}</li>" for x in safe_html(ch["learn"]))
+    summary = "".join(f"<li>{x}</li>" for x in safe_html(ch["summary"]))
     rel = set(ch["domains"])
     doms = "".join(
         f'<div class="dom {"rel" if d[0] in rel else "dim"}"><span>{d[1]}</span><div class="bar"><i style="width:{d[2]/23*100:.0f}%;background:{d[3]}"></i></div><span>{d[2]}%</span></div>' for d in DOMAINS)
     srcs = " ／ ".join(f'<a href="{BASE_URL}{s[1]}">{html.escape(s[0])}</a>' for s in ch["sources"])
     navp = f'<a href="{prev["id"]}.html">{prev["id"]} {prev["title"]}</a>' if prev else "<span></span>"
     navn = f'<a href="{nxt["id"]}.html">{nxt["id"]} {nxt["title"]}</a>' if nxt else "<span></span>"
-    data = json.dumps({"id": cid, "quiz": ch["quiz"], "cards": ch["cards"]}, ensure_ascii=False)
+    data = json.dumps({"id": cid, "quiz": safe_html(ch["quiz"]), "cards": safe_html(ch["cards"])}, ensure_ascii=False)
     nq = len(ch["quiz"])
     sec_ex = f'<section id="code"><h2><span class="no">2</span>usda で見る ／ Python で書く</h2>{ch.get("code_lead", "")}{exs}{ch.get("api_table", "")}</section>' if exs else ""
     sec_w = f'<section id="try"><h2><span class="no">3</span>触って確かめる</h2>{"".join(widgets)}</section>' if widgets else ""
