@@ -413,6 +413,7 @@ strong = result[2]
 a, b = (1, 2, 3)         # 数が合わないとエラー
 # ValueError: too many values to unpack (expected 2)
 stage, _, strong = build_stack()   # 使わない値は _ で受けるのが慣習'''),
+  "<p class=\"small\"><b>注意：</b>どの変数に何が入るかは、<b>名前ではなく順番</b>で決まります。<code>stage, strong, weak = build_stack()</code> と左を入れ替えて書いても、エラーにはならず、<code>strong</code> という名前の変数に弱い層が入ってしまいます（実行確認済み）。受け取る順は <code>return</code> の並び（stage, weak, strong）に合わせます。</p>",
   "<p>C# の <code>var (stage, weak, strong) = BuildStack();</code>（タプルの分解）と同じ考え方です（たとえは補足）。</p>",
   ("none", "実行結果（usd-core で実行確認済み）", '''stage, weak, strong = build_stack()
 weak_abc(stage, weak)
