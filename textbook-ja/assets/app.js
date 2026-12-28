@@ -23,12 +23,13 @@ $('#cards .cards').addEventListener('keydown',e=>{const c=e.target.closest('.car
 /* クイズ */
 let score=0,answered=0;
 $('.quiz').innerHTML=CH.quiz.map((q,i)=>`<div class="q" data-i="${i}"><div class="qn">Q${i+1}｜${q.d}</div><div class="qen">${q.en}</div><div class="qja">${q.ja}</div>${q.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${'ABCD'[j]}. ${o[0]}${o[1]?`<span class="ja">${o[1]}</span>`:''}</button>`).join('')}<div class="exp"><b>正解 ${'ABCD'[q.a]}</b>　${q.x}</div></div>`).join('');
-$('.quiz').addEventListener('click',e=>{const b=e.target.closest('.opt'),box=e.target.closest('.q');if(!b||box.classList.contains('done'))return;
-  const q=CH.quiz[box.dataset.i],j=+b.dataset.j;box.classList.add('done');answered++;
-  $$('.opt',box)[q.a].classList.add('ok');if(j!==q.a)b.classList.add('ng');else score++;
+const picks={};
+const answer=(i,j)=>{const box=$$('.quiz .q')[i],q=CH.quiz[i];if(!box||!q||box.classList.contains('done')||!(j>=0&&j<q.o.length))return;
+  box.classList.add('done');answered++;picks[i]=j;
+  $$('.opt',box)[q.a].classList.add('ok');if(j!==q.a)$$('.opt',box)[j].classList.add('ng');else score++;
   $('.score').textContent=score+' / '+CH.quiz.length;
-  if(answered===CH.quiz.length)LP.setScore(CH.id,score+'/'+CH.quiz.length);
-});
+  if(answered===CH.quiz.length)LP.setScore(CH.id,score+'/'+CH.quiz.length);};
+$('.quiz').addEventListener('click',e=>{const b=e.target.closest('.opt'),box=e.target.closest('.q');if(!b||!box)return;answer(+box.dataset.i,+b.dataset.j);KEEP.save()});
 /* ---- 再利用ウィジェット ---- */
 const W={};
 const isColor=v=>/^(#[0-9a-f]{3,6}|red|blue|green|orange|yellow|gray|white|black|purple)$/i.test(v);
@@ -61,3 +62,20 @@ W.tree=(el,c)=>{const body=$('.wbody',el);
     return n.c&&n.c.length?`<details ${n.closed?'':'open'}><summary${info}>${lab}</summary>${n.c.map(node).join('')}</details>`:`<div class="leaf"${info}>${lab}</div>`};
   body.innerHTML=`<div class="tree">${c.tree.map(node).join('')}</div><div class="log">${c.hint||'項目をタップすると説明が出ます。'}</div>`;
   body.addEventListener('click',e=>{const t=e.target.closest('[data-info]');if(t)$('.log',body).innerHTML=t.dataset.info});};
+
+/* ---- 更新で再読み込みされても、読んでいた位置と解いた問題を戻す ---- */
+const KEEP=(()=>{const K='lousd-keep-'+CH.id,hot=window.claude&&window.claude.hot;
+  const state=()=>({id:CH.id,y:Math.round(scrollY),picks,open:$$('details').map((d,i)=>d.open?i:-1).filter(i=>i>=0),t:Date.now()});
+  const save=()=>{try{sessionStorage.setItem(K,JSON.stringify(state()))}catch(e){}};
+  const apply=d=>{if(!d||d.id!==CH.id)return;
+    Object.keys(d.picks||{}).forEach(i=>answer(+i,+d.picks[i]));
+    const ds=$$('details');(d.open||[]).forEach(i=>{if(ds[i])ds[i].open=true});
+    if(d.y>0){const go=()=>scrollTo({top:d.y,behavior:'instant'});requestAnimationFrame(go);setTimeout(go,300);setTimeout(go,900)}};
+  let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});
+  addEventListener('toggle',save,true);addEventListener('pagehide',save);
+  if(hot&&hot.snapshot)try{hot.snapshot(state)}catch(e){}
+  let d=null;try{d=JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){}
+  if(d&&Date.now()-d.t>6*3600e3)d=null;
+  const boot=x=>apply(x&&x.id===CH.id?x:d);
+  if(hot&&hot.ready)try{hot.ready(boot)}catch(e){boot(null)}else boot(null);
+  return {save};})();
