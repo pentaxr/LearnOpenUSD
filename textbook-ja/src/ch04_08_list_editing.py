@@ -64,7 +64,7 @@ BODY = r"""
 <h3>Delete は下にしか届かない</h3>
 <ul>
 <li><code>delete</code> は<b>弱いレイヤー</b>が入れた項目だけを消す。上には届かない：強いレイヤーが同じ項目を prepend し直せば存在する</li>
-<li>照合は<b>値全体</b>。リファレンスならアセットパス・プリムパス・<b>レイヤーオフセット</b>がすべて一致する必要がある。パスは書いたレイヤー基準で解決してから比べるので、<code>@./B.usda@</code> と1階層下の <code>@../B.usda@</code> も同じファイルなら一致する。オフセットが違うと無言で一致しない</li>
+<li>照合は<b>値全体</b>。リファレンスならアセットパス・プリムパス・<b>そのリファレンスに書いたレイヤーオフセット</b>（<code>(offset = 10)</code> など）がすべて一致する必要がある。パスは書いたレイヤー基準で解決してから比べるので、<code>@./B.usda@</code> と1階層下の <code>@../B.usda@</code> も同じファイルなら一致する。オフセットが違うと一致せず、<b>エラーも警告も出ないまま</b>何も消えない（サブレイヤーに付けたオフセットは照合に関係しない。実行確認済み）</li>
 </ul>
 
 <h3>明示リストはリセットであってロックではない</h3>
@@ -231,7 +231,7 @@ document.getElementById('leM').addEventListener('click',e=>{const b=e.target.clo
         ("Add は prepend", "AddReference / AddTarget の既定は BackOfPrependList → prepend が書かれる。"),
         ("append は最弱のアーク", "強いレイヤーの append でも、合成アークのリストでは最後＝最弱。"),
         ("Clear ≠ Remove ≠ Set([])", "Clear は弱い側が戻る、Remove は1項目ブロック、Set([]) は全部ブロック。"),
-        ("delete は値全体で照合", "レイヤーオフセットが違うと一致せず、無言で失敗。"),
+        ("delete は値全体で照合", "リファレンスに書いたオフセットが違うと一致せず、エラーなしで消えない。"),
         ("明示はロックではない", "さらに強いレイヤーの prepend/append/delete は効く。"),
         ("subLayers はリスト編集されない", "prepend subLayers はパースエラー。delete もできない→ミュートか元のレイヤーを編集。"),
         ("position はキーワードで", "AddReference の第3引数は layerOffset。"),
