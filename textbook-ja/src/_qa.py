@@ -556,6 +556,27 @@ dict(ch="4-12", asked="2026-12-30",
   "</ul>",
   "<p>この章との関係でいえば、どのレンダラーもレンダーデリゲートとして同じ Hydra の窓口に差し込めるので、<b>同じ USD シーンをレンダラーを替えて描ける</b>のが Hydra のねらいです。どれが「標準」かより、パイプラインで使うレンダラーにレンダーデリゲートがあるかを確かめるのが実務的です。</p>",
  ]),
+dict(ch="4-13", asked="2026-12-30",
+ q="座標系で up axis を決めるだけだと、右手系と左手系が決まらないのでは？",
+ a="そのとおり。upAxis は上の軸を決めるだけ。USD では利き手はメタデータで選ぶものではなく、仕様で『常に右手系』と決まっている。だから upAxis（Y か Z）と右手系の2つで座標系が1つに決まる（補足・OpenUSD 公式ドキュメントで確認）。",
+ body=[
+  "<p><b>USD の決まり：</b>OpenUSD の UsdGeom のドキュメントは「右手系の座標系に配置する」と定めています。カメラは +Y が上、+X が右、−Z の方向を見ます。つまり Y-up なら +Z が画面の手前です。upAxis に指定できるのは Y と Z だけです（X はエラー。usd-core で実行確認済み）。</p>",
+  ("none", "決まり方（補足）", '''upAxis = "Y" ＋ 右手系 → +X 右 / +Y 上 / +Z 手前（Maya と同じ向き）
+upAxis = "Z" ＋ 右手系 → +X 右 / +Z 上 / +Y 奥（Blender と同じ向き）
+左手系はメタデータでは表せない'''),
+  "<p><b>左手系の Unity とやり取りすると：</b>Unity は Y-up の左手系です。USD（右手系）の座標をそのまま使うと、左右（または前後）が鏡に映したように反転します。そのため USD を読み書きするツールは、<b>軸を1本（たとえば X か Z）反転</b>して変換し、それに合わせて面の巻き順や回転も直します。自分で変換を書くときは、位置だけでなく法線・回転・巻き順もそろえて反転しないと、モデルが裏返って見えます（補足）。</p>",
+  "<p><b>orientation 属性との違い：</b>メッシュなどの <code>orientation</code>（<code>rightHanded</code> / <code>leftHanded</code>、既定は rightHanded）は、座標系の利き手ではなく<b>頂点の並び順からどちらを面の表とするか</b>の決まりです。rightHanded なら、右手の指を頂点の順に回したときの親指の向きが表（法線）です。左手系のツールから来たメッシュは、座標系を変換したうえで、巻き順が逆なら <code>orientation = \"leftHanded\"</code> を書く（または頂点の順を入れ替える）ことで表裏を合わせられます。</p>",
+  ("py", "Python で確かめる（実行確認済み）", '''mesh = UsdGeom.Mesh.Define(stage, "/M")
+mesh.GetOrientationAttr().Get()        # 'rightHanded'（既定）
+UsdGeom.GetStageUpAxis(stage)          # 'Y'（既定）
+
+# 負のスケールが奇数個あると、見た目の表裏が反転する
+xf = UsdGeom.Xform.Define(stage, "/F")
+xf.AddScaleOp().Set(Gf.Vec3f(1, 1, -1))
+m2 = UsdGeom.Mesh.Define(stage, "/F/M")
+m2.ComputeLocalToWorldTransform(0).GetDeterminant()   # -1.0 → 表裏が反転する'''),
+  "<p class=\"small\">負のスケールで表裏が反転する点も UsdGeom のドキュメントにあります（変換行列の行列式が負なら反転）。軸を1本反転する変換は、まさにこの「負のスケール1つ」と同じことです。出典：<a href=\"https://github.com/PixarAnimationStudios/OpenUSD/blob/release/pxr/usd/usdGeom/overview.dox\">UsdGeom overview.dox（OpenUSD）</a>。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
