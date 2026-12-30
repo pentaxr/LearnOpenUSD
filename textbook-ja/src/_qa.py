@@ -454,6 +454,21 @@ over "Char" (
 弱い層のリファレンスが (customData = {...}) → customData なしの delete では残る'''),
   "<p class=\"small\">原典が挙げるのはアセットパス・プリムパス・レイヤーオフセットの3つです。customData も比べられることは原典にはなく、実行して確かめた補足です。</p>",
  ]),
+dict(ch="4-11", asked="2026-12-30",
+ q="走査の章で「深さ優先」という単語が出てきた。どういう意味？ Pre and Post visit の走査の順の意味は？",
+ a="深さ優先は、子に入ったらその子孫をいちばん下まで見終えてから隣の兄弟へ進む順番。Pre and Post visit は、各プリムを「入るとき（pre）」と「子孫を見終えて出るとき（post）」の2回知らせる走査で、親→子へ渡す処理は pre、子の結果を親にまとめる処理は post で行う。",
+ body=[
+  "<p><b>深さ優先：</b>フォルダーを1つ開いたら、その中のフォルダーも全部開いて見終えてから、隣のフォルダーへ移る順番です。反対の幅優先は、同じ階層を先に全部見てから1段下へ進みます。</p>",
+  ("none", "この章の例のステージ（実行確認済み）", '''深さ優先: World → Box → Geometry → Cube → Materials → BoxMat → Environment → SkyLight
+幅優先（補足）: World → Box → Environment → Geometry → Materials → SkyLight → Cube → BoxMat'''),
+  "<p><b>Pre と Post：</b>深さ優先で歩くと、どのプリムにも「入る瞬間」と「子孫を見終えて出る瞬間」があります。<code>PreAndPostVisit</code> は両方で同じプリムを返し、<code>it.IsPostVisit()</code> で区別します。</p>",
+  ("py", "Python で（実行確認済み）", '''it = iter(Usd.PrimRange.PreAndPostVisit(stage.GetPrimAtPath("/World/Box")))
+for prim in it:
+    print("post" if it.IsPostVisit() else "pre ", prim.GetName())
+# pre Box / pre Geometry / pre Cube / post Cube / post Geometry /
+# pre Materials / pre BoxMat / post BoxMat / post Materials / post Box'''),
+  "<p><b>使い分け（補足）：</b>pre は親から子へ渡すもの（親の変換、非表示なら枝ごと飛ばす、インデントを深くする）。post は子がそろってから親で行うもの（子孫のバウンディングボックスや頂点数を合計する、インデントを戻す）。Unity なら、Transform を再帰でたどる関数で、子のループの<b>前</b>に書く処理が pre、<b>後</b>に書く処理が post にあたります（たとえは補足）。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",

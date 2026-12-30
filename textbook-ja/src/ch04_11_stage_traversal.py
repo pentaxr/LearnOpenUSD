@@ -11,13 +11,43 @@ BODY = r"""
 <ul>
 <li>走査は <b><code>Usd.PrimRange</code></b> イテレーターで行う。<code>Usd.Stage.Traverse</code> も PrimRange を返す</li>
 <li>違い：<code>PrimRange</code> は<b>開始プリムを引数</b>に取り、<code>Stage.Traverse</code> は<b>疑似ルート</b>から始める</li>
-<li>プリムを1つずつ<b class="k">深さ優先（depth-first）</b>で歩く。不要な枝は<b>述語</b>や <code>PruneChildren</code> で飛ばして最適化できる</li>
+<li>プリムを1つずつ<b class="k">深さ優先（depth-first）</b>で歩く（下で説明）。不要な枝は<b>述語</b>や <code>PruneChildren</code> で飛ばして最適化できる</li>
 </ul>
+<h3>深さ優先とは：1本の枝を下まで行ってから、隣へ</h3>
+<p>階層をたどる順番には大きく2通りあります。<b>深さ優先</b>は、ある子に入ったら、その子孫を<b>いちばん下まで見終えてから</b>次の兄弟へ進む順番です。フォルダーを1つ開いたら、中身を全部見てから隣のフォルダーへ移るのと同じです。もう1つの<b>幅優先（breadth-first）</b>は、同じ深さのものを先に全部見てから1段下へ進む順番です（幅優先は比較のための補足。USD の走査は深さ優先）。</p>
+<div class="code"><div class="hd out">この章の例のステージで（usd-core で実行確認済み）</div><pre><code>World
+├ Box
+│ ├ Geometry ─ Cube
+│ └ Materials ─ BoxMat
+└ Environment ─ SkyLight
+
+深さ優先（Traverse の順）:
+World → Box → Geometry → Cube → Materials → BoxMat → Environment → SkyLight
+         └──── Box の子孫を全部見終えてから ────┘  → 隣の Environment へ
+
+幅優先なら（補足）:
+World → Box → Environment → Geometry → Materials → SkyLight → Cube → BoxMat</code></pre></div>
+<p>深さ優先だと、<b>親は必ず子より先</b>に、そして<b>1つの枝の中身はひとかたまり</b>で出てきます。だから「この枝はいらない」と分かった時点で <code>PruneChildren</code> でまとめて飛ばせます。また、メモリーに覚えておくのは「今いる枝」だけで済みます（理由は補足）。</p>
 <table>
 <tr><th>モード</th><th>動き</th></tr>
 <tr><td>Default</td><td>子プリムを順に訪れる</td></tr>
 <tr><td>PreAndPostVisit</td><td>各プリムを<b>2回</b>訪れる：入るとき（pre）と、子の階層から「出る」とき（post）</td></tr>
 </table>
+<h4>Pre と Post：「入るとき」と「出るとき」</h4>
+<p>深さ優先で歩くと、どのプリムにも「そこに<b>入る</b>瞬間」と、その子孫を全部見終えて「そこから<b>出る</b>瞬間」があります。ふつうの走査（Default）は入るときだけ知らせます。<code>PreAndPostVisit</code> は出るときにも、もう一度同じプリムを返します。そのとき <code>it.IsPostVisit()</code> が True になるので、入りか出かを見分けられます。</p>
+<div class="code"><div class="hd out">Box から PreAndPostVisit（usd-core で実行確認済み）</div><pre><code>pre  Box
+  pre  Geometry
+    pre  Cube   post Cube       ← 子がないので入ってすぐ出る
+  post Geometry                 ← Cube を見終えたので出る
+  pre  Materials
+    pre  BoxMat post BoxMat
+  post Materials
+post Box                        ← Box の子孫を全部見終えた</code></pre></div>
+<p><b>何に使うのか</b>（使い道の例は補足）：</p>
+<ul>
+<li><b>Pre（入るとき）</b>：親から子へ受け渡すものに向く。たとえば親の変換を先に計算して子に渡す、親が非表示なら子孫ごと飛ばす（Prune）、インデントを1段深くする。</li>
+<li><b>Post（出るとき）</b>：子の結果が全部そろってから親で行う処理に向く。たとえば子孫のバウンディングボックスや頂点数を合計して親に書く、インデントを1段戻す、「この枝の処理が終わった」と記録する。</li>
+</ul>
 
 <h3>述語（predicate）</h3>
 <table>
