@@ -482,6 +482,31 @@ stage.GetPrimAtPath("/World").GetParent().IsPseudoRoot()   # True
 [p.GetName() for p in stage.Traverse()]      # ['World', 'Other']（疑似ルート自身は出ない）'''),
   "<p><b>なぜあるのか（補足）：</b>ルートプリムは何個でも並べられます。全部の上に共通の親が1つあると、「ステージ全体」を1つのプリムとして扱えます。<code>Stage.Traverse()</code> がここから始まるのも、疑似ルートの子孫がステージのすべてのプリムだからです（4-11）。Unity にたとえると、シーンの最上位の GameObject 一覧をまとめている「シーンそのもの」にあたります（たとえは補足）。</p>",
  ]),
+dict(ch="4-11", asked="2026-12-30",
+ q="イテレーターって何？トラバースをやってくれる関数的な？",
+ a="近いが少し違う。イテレーターは関数ではなく、「次の1個をちょうだい」と頼むたびに次の要素を返し、今どこまで進んだかを覚えている『しおり』のようなオブジェクト。走査の順番を決めるのは PrimRange で、イテレーターはその上を1歩ずつ進む役。",
+ body=[
+  "<p><b>合っているところ：</b>for 文で回すと、ステージのプリムを順に1つずつ受け取れます。自分で親子をたどるコードを書かなくてよいので、「トラバースをやってくれるもの」という感覚は合っています。</p>",
+  "<p><b>違うところ：</b>関数は呼ぶと一度に結果を返して終わります。イテレーターは<b>状態を持つオブジェクト</b>で、<code>next()</code> を呼ぶたびに次の1個を返し、「今どこにいるか」を覚えています。だから途中で「この枝の子は飛ばして」（<code>PruneChildren()</code>）や「今のは出るとき？」（<code>IsPostVisit()</code>）と、<b>今の位置について</b>尋ねたり指示したりできます。</p>",
+  ("none", "役割分担", '''Usd.PrimRange（= stage.Traverse() の戻り値）  … 歩く範囲と順番（地図）
+iter(PrimRange) で作るイテレーター            … 今どこまで進んだかを覚えるしおり
+next(it) / for 文                           … しおりを1歩進めて、次のプリムを受け取る'''),
+  ("py", "Python で（実行確認済み）", '''r = stage.Traverse()        # PrimRange（範囲）。まだ1つも歩いていない
+it = iter(r)                # イテレーター（しおり）を作る
+next(it).GetName()          # 'World'  ← 1歩進めて受け取る
+next(it).GetName()          # 'Box'    ← 前の続きから
+
+# for 文は、裏で iter() と next() をくり返しているだけ
+for prim in stage.Traverse():
+    print(prim.GetName())'''),
+  "<p><b>なぜ <code>it = iter(...)</code> と変数に入れるの？</b>　<code>for prim in stage.Traverse():</code> と書くと、for 文が裏で作ったイテレーターは見えず、名前がないので話しかけられません。<code>PruneChildren()</code> や <code>IsPostVisit()</code> は<b>イテレーターのメソッド</b>（プリムのメソッドではない）なので、先に <code>it = iter(...)</code> で名前を付け、<code>for prim in it:</code> で回しながら <code>it.PruneChildren()</code> と呼びます。プリムに対して <code>prim.PruneChildren()</code> と書くと AttributeError になります（実行確認済み）。</p>",
+  ("py", "PruneChildren の例（実行確認済み）", '''it = iter(stage.Traverse())
+for prim in it:                  # for は it から次のプリムを受け取る
+    if prim.GetName() == "Box":
+        it.PruneChildren()       # しおりに「Box の中は飛ばして」と伝える
+# 訪れた順: World, Box, Env, Sky  （Box の子孫は出てこない）'''),
+  "<p>Unity の C# なら <code>IEnumerator</code> と <code>MoveNext()</code> / <code>Current</code> にあたります。<code>foreach</code> が裏でこれを使っているのと同じ関係です（たとえは補足）。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",

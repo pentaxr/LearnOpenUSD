@@ -9,7 +9,7 @@ BODY = r"""
 
 <h3>しくみ</h3>
 <ul>
-<li>走査は <b><code>Usd.PrimRange</code></b> イテレーターで行う。<code>Usd.Stage.Traverse</code> も PrimRange を返す</li>
+<li>走査は <b><code>Usd.PrimRange</code></b> で行う。<code>Usd.Stage.Traverse</code> も PrimRange を返す。PrimRange は「どこからどこまで歩くか」を表し、<code>for</code> で回すと<b>イテレーター</b>（iterator）が「次のプリム」を1つずつ渡してくれる。イテレーターは、今どこまで進んだかを覚えている<b>しおり</b>のようなもの（Python の一般用語。詳しくは章末の質疑応答コラム）</li>
 <li>違い：<code>PrimRange</code> は<b>開始プリムを引数</b>に取り、<code>Stage.Traverse</code> は<b>疑似ルート</b>から始める。疑似ルート（pseudo-root）はパス <code>/</code> が指す、ステージのすべてのプリムの親になる見えない入れ物（1-2 で学習）。usda ファイルには書かれず、<code>Traverse()</code> の結果にも疑似ルート自身は出てこない（実行確認済み）</li>
 <li>プリムを1つずつ<b class="k">深さ優先（depth-first）</b>で歩く（下で説明）。不要な枝は<b>述語</b>や <code>PruneChildren</code> で飛ばして最適化できる</li>
 </ul>
