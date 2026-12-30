@@ -469,6 +469,19 @@ for prim in it:
 # pre Materials / pre BoxMat / post BoxMat / post Materials / post Box'''),
   "<p><b>使い分け（補足）：</b>pre は親から子へ渡すもの（親の変換、非表示なら枝ごと飛ばす、インデントを深くする）。post は子がそろってから親で行うもの（子孫のバウンディングボックスや頂点数を合計する、インデントを戻す）。Unity なら、Transform を再帰でたどる関数で、子のループの<b>前</b>に書く処理が pre、<b>後</b>に書く処理が post にあたります（たとえは補足）。</p>",
  ]),
+dict(ch="1-2", asked="2026-12-30",
+ q="擬似ルート（疑似ルート）ってなんだっけ？",
+ a="パス / が指す、ステージのいちばん上にある見えない親。usda ファイルには書かれないが、/World のようなルートプリムはすべてこの子になる。",
+ body=[
+  "<p>ファイルシステムの <code>/</code>（ルートディレクトリ）と同じです。<code>/World</code> や <code>/Other</code> のように、usda の一番外側に書いたプリム（ルートプリム）は、すべて疑似ルートの子として扱われます。疑似ルート自体は usda には出てきません。</p>",
+  ("py", "Python で確かめる（実行確認済み）", '''root = stage.GetPseudoRoot()     # 疑似ルートを取り出す
+root.GetPath()                   # Sdf.Path('/')
+root.IsPseudoRoot()              # True
+[c.GetName() for c in root.GetChildren()]    # ['World', 'Other']（ルートプリム）
+stage.GetPrimAtPath("/World").GetParent().IsPseudoRoot()   # True
+[p.GetName() for p in stage.Traverse()]      # ['World', 'Other']（疑似ルート自身は出ない）'''),
+  "<p><b>なぜあるのか（補足）：</b>ルートプリムは何個でも並べられます。全部の上に共通の親が1つあると、「ステージ全体」を1つのプリムとして扱えます。<code>Stage.Traverse()</code> がここから始まるのも、疑似ルートの子孫がステージのすべてのプリムだからです（4-11）。Unity にたとえると、シーンの最上位の GameObject 一覧をまとめている「シーンそのもの」にあたります（たとえは補足）。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
