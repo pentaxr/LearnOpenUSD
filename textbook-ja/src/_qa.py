@@ -543,6 +543,19 @@ dict(ch="4-12", asked="2026-12-30",
   "<p><b>「Storm ≒ Eevee」はどこまで合っている？</b>　合っているのは「GPU で速く描き、触りながら見るためのもの」という点です。違うのは目的で、Eevee は最終画像まで作れる Blender のレンダラーですが、Storm は主に<b>プレビュー用</b>です。Blender 4.0 のリリースノートも、Storm はプレビュー向けに作られたもので Eevee ほどの機能はないと書いています。Blender でいえば「Eevee より、ビューポートのソリッド〜マテリアルプレビュー表示に近い役割」と考えると近いでしょう（このたとえは補足）。Embree は「Cycles を極端に簡単にしたもの」に近いですが、材質や光の計算はほぼせず、Hydra でレイトレーサーを作るときの<b>見本</b>です（補足）。</p>",
   "<p class=\"small\">補足：表の内容は原典にはなく、OpenUSD のソース（hdSt と hdEmbree の renderDelegate.cpp と config.h、hdTiny の README）で確認しました（2026年12月）。出典：<a href=\"https://github.com/PixarAnimationStudios/OpenUSD/blob/release/extras/imaging/examples/hdTiny/README.md\">hdTiny README</a>／<a href=\"https://github.com/PixarAnimationStudios/OpenUSD/tree/release/pxr/imaging/plugin/hdEmbree\">hdEmbree</a>／<a href=\"https://github.com/PixarAnimationStudios/OpenUSD/tree/release/pxr/imaging/hdSt\">hdSt（Storm）</a>／<a href=\"https://wiki.blender.org/release_notes/4.0/add_ons/\">Blender 4.0 Add-ons</a>。</p>",
  ]),
+dict(ch="4-12", asked="2026-12-30",
+ q="レイトレーシング系でいくと、Cycles はやはり業界でもスタンダード？",
+ a="どれか1つが業界標準と言える確かな統計は見つからなかったので、断定はしない。Cycles は Blender に付属するオープンソースのレンダラーで、ほかにも RenderMan、Arnold、Houdini の Karma などのレイトレーシング系レンダラーが、用途や会社ごとに使い分けられている。これらにはどれも Hydra のレンダーデリゲートがある（補足・試験範囲外）。",
+ body=[
+  "<p class=\"small\">この話は試験範囲の外です。シェアや「標準」は年や分野で変わり、公式の統計もないため、ここでは<b>Hydra とのつながり</b>だけを公式情報で確かめて載せます（すべて補足、2026年12月に確認）。</p>",
+  "<ul>"
+  "<li><b>Cycles</b>（Blender）：オープンソース。Hydra 用レンダーデリゲートは自分でビルドして usdview や Houdini で使う（<a href=\"https://github.com/blender/cycles/blob/main/BUILDING.md\">BUILDING.md</a>）</li>"
+  "<li><b>RenderMan</b>（Pixar）：Hydra 用プラグイン hdPrman がある。OpenUSD の既定のビルドには含まれない（<a href=\"https://openusd.org/dev/plugins_renderman.html\">openusd.org</a>）</li>"
+  "<li><b>Arnold</b>（Autodesk）：arnold-usd に Hydra レンダーデリゲートが含まれる（<a href=\"https://github.com/Autodesk/arnold-usd\">arnold-usd</a>）</li>"
+  "<li><b>Karma</b>（SideFX Houdini）：USD をシーン記述に使い、Hydra のレンダーデリゲートとして動く。CPU 版と、GPU も使う XPU 版がある（<a href=\"https://www.sidefx.com/docs/houdini/solaris/karma.html\">SideFX</a>）</li>"
+  "</ul>",
+  "<p>この章との関係でいえば、どのレンダラーもレンダーデリゲートとして同じ Hydra の窓口に差し込めるので、<b>同じ USD シーンをレンダラーを替えて描ける</b>のが Hydra のねらいです。どれが「標準」かより、パイプラインで使うレンダラーにレンダーデリゲートがあるかを確かめるのが実務的です。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
