@@ -40,6 +40,25 @@ BODY = r"""
 <figcaption>図1　Sphere はプリムスペック、radius はプロパティスペック、その値がオピニオン</figcaption>
 </figure>
 
+<h3>それぞれのスペックに何が書かれるか（例で見る）</h3>
+<p>一言でいうと、<b>プリムスペック＝「このパスにこういうプリムがある」という記述</b>、<b>プロパティスペック＝「そのプリムのこの属性（または関係）はこうだ」という記述</b>です。どちらも<b>1枚のレイヤーの中の1か所</b>のことです。次の usda で対応を見ます。</p>
+<div class="code"><div class="hd usda">asset.usda（弱い層）</div><pre><code>def Sphere "Ball" (            # ┐ プリムスペック：指定子 def・型 Sphere・名前 Ball
+    kind = "component"         # │   プリムのメタデータ
+)                              # │
+{                              # │
+    double radius = 1          # │ ← プロパティスペック（属性スペック）：型 double・名前 radius・値 1
+    rel material:binding = &lt;/Mat&gt;  # ← プロパティスペック（リレーションシップスペック）：ターゲット /Mat
+}                              # ┘</code></pre></div>
+<div class="code"><div class="hd usda">shot.usda（強い層。asset.usda をサブレイヤー）</div><pre><code>over "Ball"                    # プリムスペック：指定子 over、型は書かない（上書きだけ）
+{
+    double radius = 2          # プロパティスペック：radius の値 2 という意見
+}</code></pre></div>
+<table>
+<tr><th>スペック</th><th>書かれる主な情報</th></tr>
+<tr><td>プリムスペック</td><td>パス（名前）、指定子（def / over / class）、型（Sphere など）、メタデータ（kind、references、variantSets など）、子プリムとプロパティの名前の一覧</td></tr>
+<tr><td>プロパティスペック</td><td>名前、属性なら型（double など）・既定値・時間サンプル・メタデータ（interpolation など）、リレーションシップならターゲットのパス</td></tr>
+</table>
+<p><b>スペックと合成後のプリムの違い：</b>上の例では、<code>/Ball</code> のプリムスペックが2つ（asset と shot に1つずつ）、<code>radius</code> のプロパティスペックも2つあります。ステージを開くと、これらが強い順に重ねられて、<b>合成後のプリム <code>/Ball</code> が1つ</b>できます。型 Sphere と kind は asset のスペックから、radius は強い shot のスペックから来るので、結果は <code>Sphere</code>・<code>component</code>・<code>radius = 2</code> です（usd-core で実行確認済み）。スペックは<b>各レイヤーの「意見の紙」</b>、プリムは<b>紙を重ねて読んだ結果</b>と考えると区別できます。<code>prim.GetPrimStack()</code> や <code>attr.GetPropertyStack()</code> で、合成後のプリムや属性がどのスペックからできているかを確かめられます。</p>
 <h3>レイヤーをなぜ分けるか</h3>
 <p>レイヤーは USD が読める1つのドキュメント（ファイルやホストされたリソース）で、プリムとプロパティを<b>疎に（sparse）</b>スペックとして持ちます。</p>
 <ul>

@@ -577,6 +577,22 @@ m2 = UsdGeom.Mesh.Define(stage, "/F/M")
 m2.ComputeLocalToWorldTransform(0).GetDeterminant()   # -1.0 → 表裏が反転する'''),
   "<p class=\"small\">負のスケールで表裏が反転する点も UsdGeom のドキュメントにあります（変換行列の行列式が負なら反転）。軸を1本反転する変換は、まさにこの「負のスケール1つ」と同じことです。出典：<a href=\"https://github.com/PixarAnimationStudios/OpenUSD/blob/release/pxr/usd/usdGeom/overview.dox\">UsdGeom overview.dox（OpenUSD）</a>。</p>",
  ]),
+dict(ch="5-1", asked="2026-12-30",
+ q="プリムスペックとプロパティスペックがまだいまいち分からない。それぞれどのような情報が書かれるの？例で教えて",
+ a="プリムスペックは1枚のレイヤーに書かれた『このパスにこんなプリムがある（指定子・型・メタデータ・子の一覧）』という記述。プロパティスペックは同じく『この属性／関係はこうだ（型・値・時間サンプル・ターゲット）』という記述。合成後のプリムは、複数レイヤーのスペックを重ねてできる1つの結果。",
+ body=[
+  ("usda", "1枚のレイヤーで見ると", '''def Sphere "Ball" (kind = "component")   # プリムスペック（def・Sphere・Ball・kind）
+{
+    double radius = 1                    # 属性スペック（double・radius・1）
+    rel material:binding = </Mat>        # リレーションシップスペック（ターゲット /Mat）
+}'''),
+  "<p>Unity にたとえると、プリムスペックは「GameObject の記述（名前・種類・付いているコンポーネントの一覧）」、プロパティスペックは「コンポーネントの1つのフィールドの値」です。ただし USD では、同じプリムの記述が<b>レイヤーごとに何枚もあってよく</b>、強い順に重ねたものが最終的なプリムになります。プレハブとそのオーバーライドが、それぞれ別の紙に書かれているイメージです（たとえは補足）。</p>",
+  ("none", "2枚のレイヤーを重ねると（実行確認済み）", '''asset.usda: def Sphere "Ball" (kind = "component") { radius = 1 }
+shot.usda : over "Ball" { radius = 2 }
+→ 合成後の /Ball: 型 Sphere, kind component, radius 2
+   GetPrimStack() のスペック 2 個、radius の GetPropertyStack() も 2 個'''),
+  "<p>本文の「それぞれのスペックに何が書かれるか（例で見る）」に、行ごとの対応表があります。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
