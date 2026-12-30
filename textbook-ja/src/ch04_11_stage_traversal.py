@@ -48,6 +48,28 @@ post Box                        ← Box の子孫を全部見終えた</code></p
 <li><b>Pre（入るとき）</b>：親から子へ受け渡すものに向く。たとえば親の変換を先に計算して子に渡す、親が非表示なら子孫ごと飛ばす（Prune）、インデントを1段深くする。</li>
 <li><b>Post（出るとき）</b>：子の結果が全部そろってから親で行う処理に向く。たとえば子孫のバウンディングボックスや頂点数を合計して親に書く、インデントを1段戻す、「この枝の処理が終わった」と記録する。</li>
 </ul>
+<h4>なぜ同じプリムを2回訪れる必要があるのか</h4>
+<p>1回だけ（入るときだけ）だと困るのは、<b>「子孫を全部見終えた」瞬間が分からない</b>ことです。たとえば「Box の下にプリムが何個あるか」を数えたいとします。Box に入った時点では、子孫はまだ1つも見ていないので答えが出ません。その後 Cube や BoxMat が順に出てきますが、ふつうの走査では「Box の中はここで終わり」という合図がなく、次に Environment が来て初めて「たぶん終わった」と推測するしかありません。</p>
+<p>PreAndPostVisit なら、<b>入るとき（pre）に「数え始め」、出るとき（post）に「数え終わり」</b>ができます。始めと終わりが対になっているので、カッコの <code>(</code> と <code>)</code> のように、どこからどこまでがその枝かがはっきりします。</p>
+<div class="code"><div class="hd py">pre で用意し、post で締める（usd-core で実行確認済み）</div><pre><code>stack = []                       # 今いる枝の「カウンター」を積む
+it = iter(Usd.PrimRange.PreAndPostVisit(stage.GetPrimAtPath(&quot;/World&quot;)))
+for prim in it:
+    if not it.IsPostVisit():     # pre：入るとき → この枝用のカウンターを用意
+        stack.append(0)
+    else:                        # post：出るとき → 子孫を数え終えた
+        n = stack.pop()
+        print(prim.GetName(), &quot;の子孫:&quot;, n)
+        if stack:
+            stack[-1] += n + 1   # 親のカウンターに「自分＋子孫」を足す</code></pre></div>
+<div class="code"><div class="hd out">出力</div><pre><code>Cube の子孫: 0
+Geometry の子孫: 1
+BoxMat の子孫: 0
+Materials の子孫: 1
+Box の子孫: 4
+SkyLight の子孫: 0
+Environment の子孫: 1
+World の子孫: 7</code></pre></div>
+<p>このように「入るときに準備し、出るときに片付ける・集計する」処理には両方が必要です。ほかにも、入るときに字下げを深くして出るときに戻す、入るときに親の設定を覚えて出るときに元に戻す、といった処理があります（例は補足）。再帰関数で書くなら「子を呼ぶ前」と「呼んだ後」にあたる2か所を、ループ1本で書けるのが PreAndPostVisit です。</p>
 
 <h3>述語（predicate）</h3>
 <table>
