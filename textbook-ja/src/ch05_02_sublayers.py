@@ -45,7 +45,7 @@ BODY = r"""
 <p>原典の sublayerA.usda では、<code>World</code> と <code>Geometry</code> が <b>over</b> になっています。sublayerB.usda では Sphere を <b>def</b> し、Cube には <b>over</b> を書いています。</p>
 <ul>
 <li>over は「override（上書き）」「compose over（上に重ねる）」の略。上書きのオピニオンを入れる<b>中立の入れ物</b></li>
-<li>強いレイヤーの over は、同じプリムの def / class の<b>解決された指定子を変えない</b></li>
+<li>強いレイヤーの over は、弱い側が def でも class でも書けて、値の上書きは効く。ただし同じプリムの<b>合成後の指定子（def / class）は変えない</b></li>
 <li>だから sublayerB は Geometry に over で上書きしつつ、その下に Sphere を定義できる</li>
 </ul>
 <div class="box tip"><span class="lbl">usdview で確かめる</span><code>usdview sublayers_simple.usd</code> を開き、ビューポートの下の <b>Layer Stack</b> タブでプリムを選ぶ。Cube は sublayerB と sublayerA の両方、Sphere は sublayerB だけからオピニオンが来ているのが分かる。ルートを選んで <b>Meta Data</b> タブを見ると <code>subLayers</code> が表示される。</div>
