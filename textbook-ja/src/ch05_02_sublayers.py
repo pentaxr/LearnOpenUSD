@@ -168,7 +168,7 @@ print("after remove:", list(root_layer.subLayerPaths))
     traps=[
         ("先頭が最強", "subLayers の最初が最も強い。append すると弱い側に足される。"),
         ("付け替えなし", "サブレイヤーはパスをそのまま取り込む（リファレンスのような付け替えはない）。"),
-        ("over は指定子を変えない", "強いレイヤーの over があっても、弱い側の def なら def。"),
+        ("over は合成後の指定子を変えない", "over は弱い側が def でも class でも書けて、値の上書きは効く。ただし合成後の指定子は弱い側の def（または class）のまま。over だけしかないと over のままで、Traverse に出ない。"),
         ("リスト編集ではない", "subLayers は prepend / delete できない（4-8）。"),
         ("remove は無言", "ない項目を remove してもエラーにならない。"),
     ],

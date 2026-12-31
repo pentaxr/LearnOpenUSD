@@ -593,6 +593,17 @@ shot.usda : over "Ball" { radius = 2 }
    GetPrimStack() のスペック 2 個、radius の GetPropertyStack() も 2 個'''),
   "<p>本文の「それぞれのスペックに何が書かれるか（例で見る）」に、行ごとの対応表があります。</p>",
  ]),
+dict(ch="5-2", asked="2026-12-31",
+ q="「強いレイヤーの over があっても、弱い側の def なら def」とは、強い側で over にできるのは弱い側が class などのときだけ、という意味？",
+ a="違う。強い側の over は、弱い側が def でも class でも書けて、値の上書きもちゃんと効く。この一文が言っているのは『合成後の指定子（def / over / class のどれになるか）』のことで、over を書いても弱い側の def が def のまま残る、という意味。",
+ body=[
+  "<p><b>2つの話を分ける：</b>(1) over を<b>書けるか・効くか</b>：いつでも書けて、値の意見は強さの順に普通に効きます。(2) 合成後の<b>指定子が何になるか</b>：over はいちばん弱い指定子で、どこかに def があれば def、class があれば class に解決されます。over のまま残るのは、どのレイヤーにも def も class もないときだけです（原典 Specifiers：over は def か class に解決される）。</p>",
+  ("none", "3つの組み合わせ（usd-core で実行確認済み）", '''弱い層           強い層               合成後の指定子   size   Traverse に出る？
+def "Box"  size=1 + over "Box" size=10  → def           10     出る
+class "Box" size=1 + over "Box" size=10 → class         10     出ない（抽象）
+（なし）          + over "Box" size=10  → over          10     出ない'''),
+  "<p>つまり over は「中身を上書きする紙」で、「このプリムは実在するか・設計図か」という<b>立場</b>は def / class を書いた側が決めます。だから over を重ねてもプリムが消えたり設計図になったりはしません（説明の言い回しは補足）。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
