@@ -55,7 +55,7 @@ BODY = r"""
 
 <h3>FAQ</h3>
 <ul>
-<li><b>subLayerPaths とは？</b>：<code>Sdf.Layer</code> のプロパティで、そのレイヤーのサブレイヤーのリスト。Python の Sdf API は pythonic なので、C++ の <code>SetSubLayerPaths</code> や <code>InsertSubLayerPath</code> の代わりにプロパティとして扱う</li>
+<li><b>subLayerPaths とは？</b>：<code>Sdf.Layer</code> のプロパティで、そのレイヤーのサブレイヤーのリスト。Python の Sdf API は pythonic（Python らしい書き方）なので、C++ の <code>SetSubLayerPaths</code> や <code>InsertSubLayerPath</code> のようなメソッドを呼ぶ代わりに、<code>layer.subLayerPaths</code> を<b>ふつうの変数のように読み書き</b>する（<code>layer.subLayerPaths.append(...)</code> など）。この「プロパティ」は Python の書き方の用語で、USD のプロパティ（属性・リレーションシップ）とは別の意味（章末の質疑応答コラム）</li>
 <li><b>削除は？</b>：<code>root_layer.subLayerPaths.remove("./contents/shading.usd")</code></li>
 <li><b>サブレイヤーのサブレイヤーは？</b>：各サブレイヤーを開いて、その <code>subLayerPaths</code> を見ればよい（再帰的に）</li>
 </ul>
@@ -179,7 +179,7 @@ print("after remove:", list(root_layer.subLayerPaths))
         dict(d="Composition", en="sublayerB (stronger) authors 'over \"Cube\"' and sublayerA authors 'def Cube \"Cube\"'. What is the resolved specifier?", ja="強い B が over Cube、弱い A が def Cube。解決された指定子は？", o=[["over", ""], ["class", ""], ["None", "なし"], ["def", ""]], a=3, x="over does not change the resolved specifier."),
         dict(d="Debugging and Troubleshooting", en="In usdview, how can you see which layers contribute opinions to a selected prim?", ja="usdview で選んだプリムに寄与するレイヤーを見るには？", o=[["The Meta Data tab for the prim", "プリムの Meta Data タブ"], ["Only through the Python interpreter", "Python インタープリターだけ"], ["The Layer Stack tab below the viewport", "下部の Layer Stack タブ"], ["The render settings dialog", "レンダー設定のダイアログ画面"]], a=2, x="演習の手順 3。"),
         dict(d="Pipeline Development", en="How do you remove a sublayer in Python?", ja="Python でサブレイヤーを削除するには？", o=[["root_layer.RemoveSubLayer(path)", ""], ["root_layer.subLayerPaths.remove(path)", ""], ["stage.MuteLayer(path); stage.Save()", ""], ["del root_layer.subLayers[path]", ""]], a=1, x="FAQ。ミュートは削除ではない。"),
-        dict(d="Pipeline Development", en="Why is subLayerPaths a property in Python rather than SetSubLayerPaths()?", ja="Python で subLayerPaths が SetSubLayerPaths() でなくプロパティなのは？", o=[["There is no such call anywhere in the C++ API", "C++ API のどこにもその呼び出しがないから"], ["The value is read-only once a layer opens", "レイヤーを開くと読み取り専用になるから"], ["Properties are faster than method calls", "プロパティのほうが呼び出しより速いから"], ["Sdf's Python API is pythonic and uses properties", "Sdf の Python API はプロパティ式だから"]], a=3, x="FAQ。"),
+        dict(d="Pipeline Development", en="Why is subLayerPaths a property in Python rather than SetSubLayerPaths()?", ja="Python で subLayerPaths が SetSubLayerPaths() でなくプロパティなのは？", o=[["There is no such call anywhere in the C++ API", "C++ API のどこにもその呼び出しがないから"], ["The value is read-only once a layer opens", "レイヤーを開くと読み取り専用になるから"], ["Properties are faster than method calls", "プロパティのほうが呼び出しより速いから"], ["Sdf's Python API is pythonic and uses properties", "Sdf の Python API は代入で読み書きする形だから"]], a=3, x="FAQ。"),
         dict(d="Content Aggregation", en="Lighting and layout teams work on the same shot. What sublayer setup lets them avoid blocking each other?", ja="ライティングとレイアウトが同じショットを作業。お互いを待たないための構成は？", o=[["Each team writes its own sublayer of the shot", "各チームがショットの自分用サブレイヤーに書く"], ["Both teams edit the root layer directly", "両チームがルートレイヤーを直接編集する"], ["Both teams switch one shared variant set", "両チームで1つのバリアントセットを切り替える"], ["Flatten the shot into one layer after every edit", "編集のたびにショットを1レイヤーにフラット化する"]], a=0, x="When and Why Do You Use Them?"),
     ],
     summary=[

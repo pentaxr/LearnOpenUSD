@@ -604,6 +604,32 @@ class "Box" size=1 + over "Box" size=10 → class         10     出ない（抽
 （なし）          + over "Box" size=10  → over          10     出ない'''),
   "<p>つまり over は「中身を上書きする紙」で、「このプリムは実在するか・設計図か」という<b>立場</b>は def / class を書いた側が決めます。だから over を重ねてもプリムが消えたり設計図になったりはしません（説明の言い回しは補足）。</p>",
  ]),
+dict(ch="5-2", asked="2026-12-31",
+ q="「Sdf の Python API はプロパティ式」という文章を噛み砕いて。ほかにどんな API があり、プロパティ式ではないものはなに？",
+ a="ここでの「プロパティ」は USD の属性・リレーションシップのことではなく、Python の書き方の用語。layer.subLayerPaths のように、メソッドを呼ばずに変数のような名前で読み書きする形をいう。Sdf はレイヤーやスペックの情報の多くをこの形で扱い、Usd や UsdGeom は GetXxx() / SetXxx() のメソッドで扱う。",
+ body=[
+  "<p><b>言葉の注意：</b>USD で「プロパティ」は属性とリレーションシップのことですが、この文の「プロパティ」は <b>Python のプロパティ</b>（オブジェクトの値を <code>obj.name</code> で読み、<code>obj.name = 値</code> で書ける仕組み）のことです。同じ言葉で意味が違います。</p>",
+  ("py", "2つの書き方を比べる（usd-core で実行確認済み）", '''# Sdf：プロパティ式（代入と参照で読み書き）
+layer = Sdf.Layer.CreateAnonymous()
+layer.defaultPrim = "World"            # 書く（SetDefaultPrim() は Sdf.Layer にはない）
+layer.subLayerPaths.append("a.usda")   # リストとして足す
+spec = Sdf.CreatePrimInLayer(layer, "/World")
+spec.specifier = Sdf.SpecifierDef      # プリムスペックの指定子
+spec.typeName = "Xform"                # 型
+spec.kind = "component"                # kind
+attr = Sdf.AttributeSpec(spec, "size", Sdf.ValueTypeNames.Double)
+attr.default = 4.0                     # 属性スペックの既定値
+print(spec.name, spec.typeName)        # 読む → World Xform
+
+# Usd / UsdGeom：メソッド式（Get / Set を呼ぶ）
+stage = Usd.Stage.Open(layer)
+prim = stage.GetPrimAtPath("/World")
+prim.GetName(), prim.GetTypeName()     # ('World', 'Xform')。prim.name はない
+stage.GetDefaultPrim()                 # Usd 側はメソッド
+UsdGeom.Cube.Define(stage, "/World/Box").GetSizeAttr().Set(2.0)'''),
+  "<p><b>Sdf でもプロパティ式でないもの：</b>「値を読み書きする」のではなく「何かを<b>する</b>」操作はメソッドや関数です。たとえば <code>Sdf.Layer.CreateNew()</code> / <code>FindOrOpen()</code> / <code>CreateAnonymous()</code>（レイヤーを作る・開く）、<code>layer.Save()</code>、<code>layer.ExportToString()</code>、<code>layer.GetPrimAtPath()</code>（探す）、<code>layer.SetTimeSample()</code> / <code>ListTimeSamplesForPath()</code>（時間サンプル）、<code>Sdf.CreatePrimInLayer()</code>（スペックを作る）などです（実行確認済み）。</p>",
+  "<p><b>なぜ違うのか（補足）：</b>Sdf はレイヤーという「データそのもの」を直接いじる低レベルの API なので、フィールドを変数のように扱えると素直です。Usd は合成したステージを見る高レベルの API で、値の解決や書き込み先（編集ターゲット）の処理を伴うため、Get / Set のメソッドで動作をはっきり呼ぶ形になっていると考えられます。Unity の C# でいえば、<code>transform.position = v</code> がプロパティ式、<code>GetComponent&lt;T&gt;()</code> がメソッド式です。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
