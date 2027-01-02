@@ -631,6 +631,23 @@ UsdGeom.Cube.Define(stage, "/World/Box").GetSizeAttr().Set(2.0)'''),
   "<p><b>なぜ違うのか（補足）：</b>Sdf はレイヤーという「データそのもの」を直接いじる低レベルの API なので、フィールドを変数のように扱えると素直です。Usd は合成したステージを見る高レベルの API で、値の解決や書き込み先（編集ターゲット）の処理を伴うため、Get / Set のメソッドで動作をはっきり呼ぶ形になっていると考えられます。Unity の C# でいえば、<code>transform.position = v</code> がプロパティ式、<code>GetComponent&lt;T&gt;()</code> がメソッド式です。</p>",
  ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
+dict(ch="5-4", asked="2027-01-02",
+ q="Usd.Stage.Open(\"city.usda\", Usd.Stage.LoadNone) は、なぜアンロードされていることになるの？",
+ a="2番目の引数 Usd.Stage.LoadNone が『ペイロードを1つもロードせずに開いて』という指示だから。city.usda の建物はペイロードでつないであるので、その中身（Body や Roof）は読み込まれない。引数を省くと既定の LoadAll になり、全部ロードされる。",
+ body=[
+  "<p><b>Open の2番目の引数：</b><code>Usd.Stage.Open(ファイル, 初期ロード設定)</code> の2番目は、開くときに<b>ペイロードをどうするか</b>を決めます。選べるのは <code>Usd.Stage.LoadAll</code>（すべてロード、省略したときの既定）と <code>Usd.Stage.LoadNone</code>（何もロードしない）の2つです。ロードしなかったペイロードは、あとで <code>prim.Load()</code> で1つずつ読み込めます。</p>",
+  "<p><b>なぜ city.usda に効くのか：</b>例の city.usda では、3つの建物 <code>sm_bldgF_01〜03</code> が references ではなく <code>payload</code> で <code>sm_bldgF.usd</code> をつないでいます。LoadNone だとこのペイロードの先を合成しないので、建物の中身（Body、Roof）がステージに現れません。リファレンスはこの設定に関係なく常に合成されます。</p>",
+  ("none", "結果の違い（usd-core で実行確認済み）", '''Open("city.usda")                    → /World, sm_bldgF_01, .../Body, ... （全部）
+Open("city.usda", Usd.Stage.LoadNone) → Traverse(): ['/World'] だけ
+
+# 建物のプリム自体は消えていない
+TraverseAll():  /World, /World/sm_bldgF_01, _02, _03
+sm_bldgF_01.IsLoaded()  → False
+sm_bldgF_01.GetChildren() → []（中身はまだない）'''),
+  "<p><b>もう1つのつまずきポイント：</b>LoadNone のとき、<code>Traverse()</code> には建物のプリム（sm_bldgF_01 など）<b>そのもの</b>も出てきません。<code>Traverse()</code> の既定の条件に「ロード済み（PrimIsLoaded）」が入っていて、ペイロードを持つのにロードしていないプリムは IsLoaded が False になるからです（4-11 のデフォルト述語）。プリムは存在しているので、<code>TraverseAll()</code> や <code>GetPrimAtPath()</code> では取り出せます。</p>",
+  "<p>Unity にたとえると、シーンを開くときに Addressables の中身をまだ読み込まず、置き場所（空の親）だけを置いておき、必要なものだけ後で LoadAssetAsync するイメージです（たとえは補足）。</p>",
+ ]),
+
 dict(ch="5-4", asked="2026-12-20",
  q="reference と payload の違いがよく分からない",
  a="書き方も合成の仕組みもほぼ同じ。違いは、読み込むかどうかを後から選べるかだけ。",
