@@ -22,7 +22,7 @@ $('#cards .cards').addEventListener('click',e=>{const c=e.target.closest('.card'
 $('#cards .cards').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(c)}});
 /* クイズ */
 let score=0,answered=0;
-$('.quiz').innerHTML=CH.quiz.map((q,i)=>`<div class="q" data-i="${i}"><div class="qn">Q${i+1}｜${q.d}</div><div class="qen">${q.en}</div><div class="qja">${q.ja}</div>${q.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${'ABCD'[j]}. ${o[0]}${o[1]?`<span class="ja">${o[1]}</span>`:''}</button>`).join('')}<div class="exp"><b>正解 ${'ABCD'[q.a]}</b>　${q.x}</div></div>`).join('');
+$('.quiz').innerHTML=CH.quiz.map((q,i)=>{const c=q.o[q.a];return `<div class="q" data-i="${i}"><div class="qn">Q${i+1}｜${q.d}</div><div class="qen" lang="en">${q.en}</div>${q.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}" lang="en">${'ABCD'[j]}. ${o[0]}</button>`).join('')}<div class="exp"><b>正解 ${'ABCD'[q.a]}</b>　${q.x}<div class="tr"><div><span class="tl">問い</span>${q.ja||q.en}</div><div><span class="tl">答え</span>${'ABCD'[q.a]}. ${c[1]||c[0]}</div></div></div></div>`}).join('');
 const picks={};
 const answer=(i,j)=>{const box=$$('.quiz .q')[i],q=CH.quiz[i];if(!box||!q||box.classList.contains('done')||!(j>=0&&j<q.o.length))return;
   box.classList.add('done');answered++;picks[i]=j;

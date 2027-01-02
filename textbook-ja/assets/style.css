@@ -328,6 +328,9 @@ input[type=range]{accent-color:var(--md-primary);width:100%;min-height:32px}
 .q .exp{display:none;font-size:16px;margin-top:10px;padding:12px 14px;border-radius:var(--r-m);background:var(--c-info-container);color:var(--c-on-info-container);line-height:1.7}
 .q .exp a{color:inherit}
 .q.done .exp{display:block}
+.q .exp .tr{margin-top:10px;padding-top:8px;border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 25%,transparent);font-size:15px}
+.q .exp .tr>div{margin-top:4px}
+.q .exp .tl{display:inline-block;min-width:3em;font-weight:700;margin-right:6px}
 .score{position:sticky;bottom:16px;margin:12px auto 0;width:max-content;max-width:100%;display:flex;align-items:center;gap:8px;min-height:48px;background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);padding:0 20px;border-radius:var(--r-l);font-size:16px;font-weight:700;box-shadow:var(--el-3);z-index:4}
 .score::before{content:"正解";font-size:14px;font-weight:400;opacity:.85}
 .bar{height:8px;border-radius:var(--r-full);background:var(--md-surface-highest);overflow:hidden}
