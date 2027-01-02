@@ -630,6 +630,31 @@ UsdGeom.Cube.Define(stage, "/World/Box").GetSizeAttr().Set(2.0)'''),
   "<p><b>Sdf でもプロパティ式でないもの：</b>「値を読み書きする」のではなく「何かを<b>する</b>」操作はメソッドや関数です。たとえば <code>Sdf.Layer.CreateNew()</code> / <code>FindOrOpen()</code> / <code>CreateAnonymous()</code>（レイヤーを作る・開く）、<code>layer.Save()</code>、<code>layer.ExportToString()</code>、<code>layer.GetPrimAtPath()</code>（探す）、<code>layer.SetTimeSample()</code> / <code>ListTimeSamplesForPath()</code>（時間サンプル）、<code>Sdf.CreatePrimInLayer()</code>（スペックを作る）などです（実行確認済み）。</p>",
   "<p><b>なぜ違うのか（補足）：</b>Sdf はレイヤーという「データそのもの」を直接いじる低レベルの API なので、フィールドを変数のように扱えると素直です。Usd は合成したステージを見る高レベルの API で、値の解決や書き込み先（編集ターゲット）の処理を伴うため、Get / Set のメソッドで動作をはっきり呼ぶ形になっていると考えられます。Unity の C# でいえば、<code>transform.position = v</code> がプロパティ式、<code>GetComponent&lt;T&gt;()</code> がメソッド式です。</p>",
  ]),
+dict(ch="5-5", asked="2027-01-02",
+ q="カプセル化は、Unity でアセットをエクスポートするとき必要な階層をパッケージにするのに似ている？ /World/Box と /Looks/Red でカプセル化されていないなら、World と Looks の親にプリムを作ればいいのでは？",
+ a="そのとおり、それが正しい直し方。/Asset のような共通の親を作って World と Looks をその下に入れ、/Asset をデフォルトプリムにすれば、参照したときにマテリアルも一緒に持ち込まれ、バインドも付け替わる（usd-core で実行確認済み）。Unity のパッケージ書き出しとの違いは、USD は依存を自動で集めてくれない点。",
+ body=[
+  ("usda", "直したアセット（good.usda）", '''def Xform "Asset"                     # ← 新しく作った共通の親（デフォルトプリム）
+{
+    def "World" {
+        def Cube "Cube" (prepend apiSchemas = ["MaterialBindingAPI"]) {
+            rel material:binding = </Asset/Looks/Red>   # 親の下を指す
+        }
+    }
+    def "Looks" {
+        def Material "Red" {}
+    }
+}'''),
+  ("none", "シーンの /Scene/Box から参照した結果（実行確認済み）", '''直す前（デフォルトプリム /World、マテリアルは /Looks/Red）:
+  持ち込まれる: /Scene/Box, /Scene/Box/Cube
+  バインド: なし（「参照のスコープ外を指している」という警告）
+
+直した後（デフォルトプリム /Asset）:
+  持ち込まれる: /Scene/Box/World/Cube, /Scene/Box/Looks/Red
+  バインド: /Scene/Box/Looks/Red  ← パスが自動で付け替わる'''),
+  "<p><b>直すときの注意（補足）：</b>(1) リレーションシップのターゲットも新しいパス（<code>/Asset/Looks/Red</code>）に書き直す。(2) 参照した側では階層が1段増える（<code>/Scene/Box/World/Cube</code>）。このアセットをすでに使っているシーンがあるなら、上書きのパスがずれないか確認する。第6部のアセット構造では、最初から「アセット名のルートプリムの下に Geom や Looks を置く」形にして、この問題が起きないようにします。</p>",
+  "<p><b>Unity との似ている点・違う点（補足）：</b>「アセットとして持ち出したい範囲を1つにまとめる」という考え方は、Unity のパッケージ書き出しと同じです。ただし Unity の書き出しは、使っているマテリアルなどの<b>依存を自動で拾って</b>入れてくれます。USD の参照は<b>デフォルトプリム（または指定したプリム）の下だけ</b>を持ち込み、外にあるものは拾いません。だから作る側が、必要なものを最初から1つの親の下に置いておく必要があります。</p>",
+ ]),
 # ---------------------------------------------------------------- 5-4 ペイロード
 dict(ch="5-4", asked="2027-01-02",
  q="Usd.Stage.Open(\"city.usda\", Usd.Stage.LoadNone) は、なぜアンロードされていることになるの？",
